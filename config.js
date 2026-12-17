@@ -1,7 +1,8 @@
-/* Smit & Amrita invitation, version 5.2 (17 Dec 2026)
+/* Smit & Amrita invitation, version 5.3 (17 Dec 2026)
    config.js = all text, settings, painted-image links and video clips. Edit here; app.js does not need editing.
-   5.2: fixes "0 / 13 images found" (late answers from the old img/ check could cancel the Drive images)
-        and adds video clips: upload haveli-<page>.mp4 (or pastel-<page>.mp4) next to index.html and it plays by itself. */
+   5.3: links haveli-final and 11 pastel images (pastel hastmelap and final not made yet).
+   5.2: fixed "0 / 13 images found" and added video clips: upload haveli-<page>.mp4 or pastel-<page>.mp4
+        next to index.html and it plays by itself. */
 const CONFIG = {
   scriptUrl: '',        // Google Apps Script web app URL (ends with /exec). Empty = preview mode with sample guests.
   whatsapp: '',         // WhatsApp number with country code, digits only
@@ -20,7 +21,7 @@ const CONFIG = {
 const PIC_PREFIX = { 2: 'haveli', 3: 'pastel' };
 const PIC_PAGES = ['cover','bless','couple','date','sanji','mandap','mameru','pithi','bhojan','raas','jaan','hastmelap','final'];
 const PIC_IDS = {
-  2: { // Gujarati Haveli
+  2: { // Gujarati Haveli: all 13
     cover:     '1Vh10bLyhzo4RR-FdwdPP5-x2zr2RljqL',
     bless:     '1G5bAY4GCcTLyAHLPpWZ09kFKMfRx0hPZ',
     couple:    '1YM7jcQKSzJZw6TJBPQ8fha_xsldjVfRY',
@@ -32,10 +33,22 @@ const PIC_IDS = {
     bhojan:    '1Ht_qYAX4quCbE_ZaaWsBVny_z6TtxwCJ',
     raas:      '1Qkf4GNjoK8uaAMGjPQ_zpY3PqbKa2d9r',
     jaan:      '1u4-V6iIEQI_bl3-zKlFvMEW0GNJK1ana',
-    hastmelap: '1seEf6Y4sH5RIkmO8kRf_ANG4YT4pfkEb'
-    // final: not yet made
+    hastmelap: '1seEf6Y4sH5RIkmO8kRf_ANG4YT4pfkEb',
+    final:     '1FXQ3n3vjak_tETtm6Yh_e8bvjbA7Tuim'
   },
-  3: { // Pastel Floral: none yet
+  3: { // Pastel Floral: 11 of 13
+    cover:     '14ypM1k0OPiJfzM_BftWyCp3G2OGk65jk',
+    bless:     '163O5kdlWwgf6ZV7Oqg-TlUb1JkBL95n0',
+    couple:    '1h-wvqBKDA-STHE10-K5ncSUePR0nqbf3',
+    date:      '1kagKWymZI5C1VfF37n2wx67W-JnfCJHJ',
+    sanji:     '1cyWZE8FTB--tmM0clFQW8ujCIGLoq6_Z',
+    mandap:    '1GccRgCzFiF1JkBnFWgl2CDFpOSpnR1Pz',
+    mameru:    '1DCAqoyWsujzw5NlZ_-nElCka0mRGOUV4',
+    pithi:     '1i7hiwmKU6lkRs0upAy3PvZfRfHqFDIjp',
+    bhojan:    '1xsWaDIKVucoCWpr3jaj-p9t4vAAtMOHc',
+    raas:      '1G5sZyUs5JFikd4HrycWwCv36bPXsysLH',
+    jaan:      '1BazPys1-N4J6qem1tebKUfRPbux8lMro'
+    // hastmelap, final: not yet made
   }
 };
 
