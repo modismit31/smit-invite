@@ -1,13 +1,16 @@
-/* Smit & Amrita invitation, version 5.1 (17 Dec 2026)
-   config.js = all text, settings and painted-image links. Edit here; app.js does not need editing. */
+/* Smit & Amrita invitation, version 5.2 (17 Dec 2026)
+   config.js = all text, settings, painted-image links and video clips. Edit here; app.js does not need editing.
+   5.2: fixes "0 / 13 images found" (late answers from the old img/ check could cancel the Drive images)
+        and adds video clips: upload haveli-<page>.mp4 (or pastel-<page>.mp4) next to index.html and it plays by itself. */
 const CONFIG = {
-  scriptUrl: '',          // Google Apps Script web app URL (ends with /exec). Empty = preview mode with sample guests.
-  whatsapp: '',           // WhatsApp number with country code, digits only
-  music: 'music.mp3',     // song file uploaded next to index.html. '' = no music
-  review: true,           // true = show the look switcher (1/2/3). Set false when final.
-  option: 1,              // 1 animated line art | 2 Gujarati Haveli (painted) | 3 Pastel Floral (painted)
-  imgFolder: 'img',       // fallback location for images not listed in PIC_IDS below
-  flowers: 'mix',         // rose | marigold | mix
+  scriptUrl: '',        // Google Apps Script web app URL (ends with /exec). Empty = preview mode with sample guests.
+  whatsapp: '',         // WhatsApp number with country code, digits only
+  music: 'music.mp3',   // song file uploaded next to index.html. '' = no music
+  review: true,         // true = show the look switcher (1/2/3). Set false when final.
+  option: 1,            // 1 animated line art | 2 Gujarati Haveli (painted) | 3 Pastel Floral (painted)
+  imgFolder: 'img',     // fallback location for images not listed in PIC_IDS below
+  videos: true,         // true = play <look>-<page>.mp4 clips found next to index.html (looks 2 and 3 only)
+  flowers: 'mix',       // rose | marigold | mix
   rsvpOpen: true,
   firstEvent: { 1: '2027-01-27T16:00:00+05:30', 2: '2027-01-28T08:00:00+05:30' }
 };
@@ -54,8 +57,8 @@ const SHLOKA = {
 };
 const DAYS = {
   27: { en: 'Wednesday, 27 January', gu: 'બુધવાર, 27 જાન્યુઆરી', short: { en: '27 Jan', gu: '27 જાન્યુ.' }, wd: { en: 'Wednesday', gu: 'બુધવાર' } },
-  28: { en: 'Thursday, 28 January',  gu: 'ગુરુવાર, 28 જાન્યુઆરી', short: { en: '28 Jan', gu: '28 જાન્યુ.' }, wd: { en: 'Thursday', gu: 'ગુરુવાર' } },
-  29: { en: 'Friday, 29 January',    gu: 'શુક્રવાર, 29 જાન્યુઆરી', short: { en: '29 Jan', gu: '29 જાન્યુ.' }, wd: { en: 'Friday', gu: 'શુક્રવાર' } }
+  28: { en: 'Thursday, 28 January', gu: 'ગુરુવાર, 28 જાન્યુઆરી', short: { en: '28 Jan', gu: '28 જાન્યુ.' }, wd: { en: 'Thursday', gu: 'ગુરુવાર' } },
+  29: { en: 'Friday, 29 January', gu: 'શુક્રવાર, 29 જાન્યુઆરી', short: { en: '29 Jan', gu: '29 જાન્યુ.' }, wd: { en: 'Friday', gu: 'શુક્રવાર' } }
 };
 const CITIES = { en: ['Junagadh', 'Rajkot'], gu: ['જૂનાગઢ', 'રાજકોટ'] };
 const VENUES = {
@@ -123,21 +126,97 @@ const DEMO = {
   DEMO2: { ok:true, id:'DEMO2', name:'Mehta Family', nameGu:'મહેતા પરિવાર', type:2, max:3, open:true, lang:'en' }
 };
 
-/* ---- Drive image support and small layout tweaks for the painted looks (runs after app.js has loaded) ---- */
+/* ---- Video clips for looks 2 and 3 ----
+   A clip named <look>-<page>.mp4 (e.g. haveli-raas.mp4) uploaded next to index.html is found automatically.
+   It plays muted on a loop behind the text, fading in over the painting; the painting shows until it is ready,
+   and stays if the clip is missing, blocked or the phone is in data-saver / reduced-motion mode.
+   Only the current and the next page's clips are downloaded. */
+const VID = (() => {
+  const found = { 2: {}, 3: {} };
+  const url = (o, p) => `${PIC_PREFIX[o]}-${p}.mp4`;
+  const off = () => !CONFIG.videos || reduce || !!(navigator.connection && navigator.connection.saveData);
+  const el = sc => sc.bg.querySelector('video.pvid');
+  function probe(o){
+    if (o < 2 || off()) return;
+    PIC_PAGES.forEach(p => {
+      if (found[o][p] !== undefined) return;
+      found[o][p] = null;
+      fetch(url(o, p), { method: 'HEAD', cache: 'no-store' })
+        .then(r => { found[o][p] = r.ok; })
+        .catch(() => { found[o][p] = false; })
+        .then(() => { count(); sync(); });
+    });
+  }
+  function make(sc){
+    const v = document.createElement('video'), o = opt, p = sc.pic;
+    v.className = 'pvid';
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.preload = 'none';
+    v.dataset.o = String(o); v.dataset.src = url(o, p);
+    v.addEventListener('playing', () => v.classList.add('on'));
+    v.addEventListener('timeupdate', () => { if (v.duration && v.currentTime > v.duration - .7) v.classList.remove('on'); });
+    v.addEventListener('ended', () => { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); });
+    v.addEventListener('error', () => { found[o][p] = false; v.remove(); count(); });
+    sc.bg.querySelector('.pbg').appendChild(v);
+    return v;
+  }
+  function sync(){
+    if (typeof SC === 'undefined' || !SC.length) return;
+    SC.forEach((sc, i) => {
+      let v = el(sc);
+      const has = opt > 1 && !off() && found[opt] && found[opt][sc.pic] === true;
+      if (!has){ if (v) v.remove(); return; }
+      if (v && v.dataset.o !== String(opt)){ v.remove(); v = null; }
+      const near = i === idx || i === idx + 1;
+      if (!v){ if (!near) return; v = make(sc); }
+      if (near && !v.getAttribute('src')){ v.preload = 'auto'; v.src = v.dataset.src; }
+      if (i === idx && inStory){ const pr = v.play(); if (pr) pr.catch(() => {}); }
+      else if (!v.paused) v.pause();
+    });
+  }
+  function count(){
+    const pc = document.getElementById('picCount');
+    if (!pc || opt < 2) return;
+    const n = PIC_PAGES.filter(p => found[opt][p] === true).length;
+    pc.textContent = pc.textContent.replace(/ · clips.*$/, '') + ' · clips ' + n;
+  }
+  function reset(){
+    if (typeof SC !== 'undefined') SC.forEach(sc => { const v = el(sc); if (v) v.remove(); });
+    probe(opt); sync(); count();
+  }
+  return { probe, sync, count, reset };
+})();
+
+/* ---- Drive images, video hooks and small layout tweaks for the painted looks (runs after app.js has loaded) ---- */
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof preloadPics !== 'function') return;
   picUrl = (o, p) => {
     const id = PIC_IDS[o] && PIC_IDS[o][p];
     return id ? `https://lh3.googleusercontent.com/d/${id}=w1080` : `${CONFIG.imgFolder}/${PIC_PREFIX[o]}-${p}.jpg`;
   };
-  [2, 3].forEach(o => Object.keys(PICS[o]).forEach(k => { delete PICS[o][k]; }));
+  /* app.js has already started checking the old img/ links. A late "not found" from those
+     must never cancel a Drive image that did load (this caused "0 / 13 found"). */
+  const guard = () => new Proxy({}, { set(t, k, v){ if (!(v === false && t[k] === true)) t[k] = v; return true; } });
+  PICS[2] = guard(); PICS[3] = guard();
+
+  const _apply = applyPics;  applyPics  = function(){ _apply(); VID.count(); };
+  const _show  = show;       show       = function(i, dir){ _show(i, dir); VID.sync(); };
+  const _build = buildStory; buildStory = function(keep){ _build(keep); VID.sync(); };
+  const _lock  = lockStory;  lockStory  = function(v){ _lock(v); VID.sync(); };
+  const _opt   = setOpt;     setOpt     = function(o){ _opt(o); VID.reset(); };
+
   preloadPics(opt);
+  VID.reset();
+
   const st = document.createElement('style');
   st.textContent = `
     .scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}
     .scene.haspic[data-k="names"] .mid{font-size:clamp(30px,8.5vw,40px)}
     .scene.haspic[data-k="names"] .fam2{font-size:13.5px;line-height:1.35}
     .scene.haspic[data-k="names"] .mem2{font-size:14px;margin-top:8px}
-    .scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}`;
+    .scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}
+    .pvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;opacity:0;transition:opacity .6s ease;pointer-events:none}
+    .pvid.on{opacity:1}`;
   document.head.appendChild(st);
 });
