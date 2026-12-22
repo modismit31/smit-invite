@@ -9,8 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<!-- Version 5 (17 Dec 2026). Three files work together: index.html (layout and look), config.js (text and settings), app.js (animations).
-     Painted images for looks 2 and 3 go in the img folder. -->
+<!-- Version 6 (22 Dec 2026). Three files work together and must be uploaded together:
+  index.html (layout and look), config.js (text, settings, image links), app.js (animations and logic).
+  Painted images load from Google Drive (links in config.js). Video clips (<look>-<page>.mp4) sit next to this file. -->
 <style>
 :root{
   --c1:#5B1224;--c2:#7A1F36;--c3:#3A0915;--bg:#160409;--acc:#B8913A;--acc-lt:#E2C987;--acc-dk:#85651E;--paper:#FFFAF0;--ivory:#F8F1E3;
@@ -48,7 +49,7 @@ button{font:inherit;cursor:pointer}
 .review .tg{border:0;background:transparent;color:#F4E8CC;font-size:14px;padding:0 4px;min-height:26px}
 .review.min .rr.more{display:none}
 
-/* stage: painted/colour backgrounds, then translucent flowers, then text */
+/* stage: painted/colour backgrounds, then faint flowers, then text */
 #story{position:relative;height:100vh;height:100svh}
 .stage{position:relative;height:100%;width:100%;max-width:480px;margin:0 auto;overflow:hidden;background:var(--bg);box-shadow:0 0 80px rgba(0,0,0,.6);touch-action:none}
 #bgs{position:absolute;inset:0;z-index:0}
@@ -60,6 +61,8 @@ button{font:inherit;cursor:pointer}
 .pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--veil) 0%,var(--veil) 22%,transparent 58%)}
 .sbg.pic .pbg{opacity:1}
 .sbg.on .pbg{transform:scale(1)}
+.pvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.pvid.on{opacity:1}
 .loader{height:100%;display:grid;place-items:center;color:var(--acc-lt);font-family:var(--display);font-style:italic;font-size:30px;animation:pulse 2s ease-in-out infinite}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px 70px;overflow:hidden}
 .scene.act{pointer-events:auto}
@@ -78,10 +81,14 @@ html[lang="gu"] .mid{font-size:clamp(30px,8.5vw,40px);line-height:1.4}
 html[lang="gu"] .sub{letter-spacing:.06em;font-size:15px}
 .art{width:min(44%,170px);height:auto;color:var(--acc-dk);margin-bottom:8px;overflow:visible}
 .art.sm{width:64px}.art.sm .ln{stroke-width:1}
-.shl{font-family:'Noto Serif Devanagari','Noto Serif Gujarati',serif;font-size:16px;line-height:1.85;color:var(--acc-dk);max-width:310px;margin-top:12px}
+.shls{margin:2px 0 6px}
+.shl{font-family:'Noto Serif Devanagari','Noto Serif Gujarati',serif;font-size:16px;line-height:1.75;color:var(--acc-dk);max-width:320px}
 .s-paper{background:radial-gradient(circle at 50% 38%,var(--paper),var(--ivory) 70%,#E9DCC0);color:var(--c1)}
 .s-theme{background-color:var(--c1);background-image:var(--pat),radial-gradient(circle at 50% 35%,var(--c2),var(--c3));color:var(--acc-lt)}
-.big-it{font-family:var(--display);font-style:italic;font-size:clamp(30px,8.5vw,40px);line-height:1.2;margin-top:8px;max-width:340px}
+.big-it{font-family:var(--display);font-style:italic;font-size:clamp(26px,7.5vw,34px);line-height:1.25;margin-top:8px;max-width:340px}
+.big-it .em{display:block;font-style:normal;font-weight:600;font-size:1.3em;line-height:1.15;color:var(--acc-dk);margin-bottom:6px;letter-spacing:.01em}
+html[lang="gu"] .big-it{font-size:clamp(21px,6vw,27px);line-height:1.6}
+html[lang="gu"] .big-it .em{font-size:1.25em;line-height:1.4}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes fadein{to{opacity:1}}
 .tapfb{opacity:0;animation:fadein .6s ease 5s forwards}
@@ -94,10 +101,15 @@ html[lang="gu"] .sub{letter-spacing:.06em;font-size:15px}
 .scene.haspic .nm,.scene.haspic .script{color:var(--c1);text-shadow:0 1px 12px rgba(255,255,255,.7)}
 .scene.haspic .fam2,.scene.haspic .mem2{color:var(--muted)}
 .scene.haspic .btn{color:var(--c1);border-color:var(--acc);background:rgba(255,255,255,.6)}
+.scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}
+.scene.haspic[data-k="names"] .mid{font-size:clamp(30px,8.5vw,40px)}
+.scene.haspic[data-k="names"] .fam2{font-size:13.5px;line-height:1.35}
+.scene.haspic[data-k="names"] .mem2{font-size:13.5px;margin-top:3px}
+.scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}
 
 /* envelope tied with a ribbon bow = the personal invitation */
 .s-env{background:radial-gradient(circle at 50% 42%,var(--c3),var(--bg));padding:0}
-.env{position:relative;width:min(80%,340px);aspect-ratio:5/7;perspective:1300px;margin-top:17vh}
+.env{position:relative;width:min(80%,340px);aspect-ratio:5/7;perspective:1300px;margin-top:17vh;cursor:pointer}
 .vel{background-color:var(--c1);background-image:radial-gradient(circle at 30% 18%,rgba(255,255,255,.12),transparent 55%),var(--pat),linear-gradient(160deg,var(--c2),var(--c3))}
 .env-back{position:absolute;inset:0;border-radius:12px;background:linear-gradient(#EAD5B0,#D5B37E);box-shadow:0 30px 60px rgba(0,0,0,.6)}
 .ecard{position:absolute;left:6%;right:6%;top:4%;height:88%;z-index:2;background:var(--paper);border-radius:8px;border:1px solid var(--acc);box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--line),0 8px 20px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 16px;color:var(--c1);text-align:center}
@@ -114,13 +126,15 @@ html[lang="gu"] .c-names{font-size:22px;line-height:1.5}
 .c-names i{font-family:var(--display);font-size:20px;color:var(--acc)}
 .c-date{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .c-tag{font-family:'Pinyon Script',cursive;font-size:26px;color:var(--acc-dk);margin-top:6px;line-height:1}
-.env-front{position:absolute;inset:0;z-index:3;border-radius:12px;clip-path:polygon(0 36%,50% 62%,100% 36%,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9%}
+/* front of the envelope: side flaps run up to the top corners, so with the top flap closed nothing inside shows */
+.env-front{position:absolute;inset:0;z-index:3;border-radius:12px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9%}
 .addr{font-family:var(--script);font-size:27px;color:var(--acc-lt);text-shadow:0 1px 2px rgba(0,0,0,.4);padding:0 12px;line-height:1.2}
 html[lang="gu"] .addr{font-family:'Noto Serif Gujarati',serif;font-size:19px}
 .vline{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .vline path{fill:none;stroke:rgba(226,201,135,.55);stroke-width:1;vector-effect:non-scaling-stroke}
 .flap{position:absolute;left:0;right:0;top:0;height:64%;z-index:5;transform-origin:50% 0;transform-style:preserve-3d}
 .flap .f,.flap .b{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px 12px 0 0}
+.flap .f{box-shadow:inset 0 -1px 0 rgba(226,201,135,.4)}
 .flap .b{transform:rotateX(180deg);background:linear-gradient(#D5B37E,#EAD5B0)}
 .rib{position:absolute;inset:0;z-index:8;pointer-events:none}
 .rb-v,.rb-h{position:absolute;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:transform 1s cubic-bezier(.5,0,.3,1),opacity 1s}
@@ -136,15 +150,16 @@ html[lang="gu"] .addr{font-family:'Noto Serif Gujarati',serif;font-size:19px}
 .rib.gone .rb-h{transform:translateX(130%);opacity:0}
 .rib.gone .rb-v{transform:translateY(110%);opacity:0}
 .rib.gone .bow{transform:translate(90px,150px) rotate(50deg);opacity:0}
-.pull{position:absolute;left:50%;top:60%;width:52%;height:100px;margin-top:-50px;pointer-events:auto;touch-action:none;cursor:grab}
+.pull{position:absolute;left:8%;width:84%;top:60%;height:160px;margin-top:-80px;pointer-events:auto;touch-action:none;cursor:pointer}
 .rib.gone .pull{display:none}
 .env-hint{position:absolute;bottom:5vh;left:0;right:0;color:var(--acc-lt);display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .4s}
 .env-hint .ph{font-size:14px;letter-spacing:.1em;animation:pulse 2s ease-in-out infinite}
+.env-hint .tapfb{animation-delay:2s;margin-top:8px;padding:7px 20px;font-size:14px;text-decoration:none;border:1px solid rgba(226,201,135,.7);border-radius:999px;background:rgba(0,0,0,.22);color:var(--acc-lt)}
 .env-hint.off{opacity:0;pointer-events:none}
 
 /* blessing + couple page */
 .fam2{font-size:15px;line-height:1.45;color:rgba(246,231,196,.85)}
-.mem2{margin-top:14px;font-family:var(--display);font-style:italic;font-size:16px;max-width:320px;color:rgba(246,231,196,.75)}
+.mem2{margin-top:4px;font-family:var(--display);font-style:italic;font-size:15px;max-width:320px;color:rgba(246,231,196,.75)}
 .nm{color:#F6E2A8;text-shadow:0 2px 18px rgba(255,190,90,.35)}
 .cp-txt{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center}
 .cp-txt .amp{font-family:var(--display);font-style:italic;font-size:30px;color:var(--acc);line-height:1;margin:6px 0}

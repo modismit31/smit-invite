@@ -1,4 +1,6 @@
-/* Smit & Amrita invitation, version 5 (17 Dec 2026). app.js = animations and logic. No editing needed; text lives in config.js. */
+/* Smit & Amrita invitation, version 6 (22 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+   6: ribbon opens by tap, pull in any direction, swipe up or the "Tap to open" button; shorter wait between swipes (CONFIG.swipeGap);
+      fainter flowers (CONFIG.petalAlpha); Drive images and video clips built in (were add-ons in config.js 5.2/5.3). */
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,8 +11,9 @@ const back = k => { if (k <= 0) return 0; if (k >= 1) return 1; const c1 = 1.701
 const easeIO = k => k < .5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD = .86;
+const GAP = () => Math.max(400, +CONFIG.swipeGap || 1000);   // ms after a page appears before the next swipe is accepted
 let lang = 'en', guest = 'pending', sent = null, tick = null, ready = false, broken = false, SC = [], idx = 0, busy = false, anim = null, inStory = true, leftAt = 0, maxY = 0;
-let opt = 1, scrollOpen = false;
+let opt = 1, scrollOpen = false, shownAt = 0, hintT = 0;
 const PICS = { 2: {}, 3: {} };
 const t = k => UI[lang][k];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } };
@@ -21,6 +24,7 @@ const stageEl = $('#stage');
 const Petals = (() => {
   const cv = $('#petals'), cx = cv.getContext('2d');
   let w = 0, h = 0, ps = [], on = false, raf = 0, mode = 'mix';
+  const alpha = () => clamp(CONFIG.petalAlpha == null ? .22 : +CONFIG.petalAlpha, 0, 1);
   const pick = () => {
     const r = Math.random();
     if (mode === 'rose') return r < .9 ? 'rose' : 'gold';
@@ -59,7 +63,7 @@ const Petals = (() => {
   function draw(p){
     cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
     cx.scale(1, .4 + .6*Math.abs(Math.cos(p.ph*.7)));
-    cx.globalAlpha = p.burst ? .7 : .5;
+    cx.globalAlpha = p.burst ? Math.min(1, alpha()*1.6) : alpha();
     if (p.k === 'rose') rose(p); else if (p.k === 'mari') mari(p); else if (p.k === 'mogra') mogra(p); else gold(p);
     cx.restore();
   }
@@ -75,8 +79,8 @@ const Petals = (() => {
     raf = requestAnimationFrame(frame);
   }
   return {
-    start(){ if (on) return; size(); const n = reduce ? 6 : (w < 520 ? 14 : 20); for (let i=0;i<n;i++) ps.push(mk(false)); on = true; frame(); },
-    burst(x, y, n){ if (reduce) return; if (!on) this.start(); const k = Math.min(n || 50, Math.max(0, 140 - ps.length)); for (let i=0;i<k;i++) ps.push(mk(true, x, y)); },
+    start(){ if (on) return; size(); const n = reduce ? 5 : (w < 520 ? 10 : 14); for (let i=0;i<n;i++) ps.push(mk(false)); on = true; frame(); },
+    burst(x, y, n){ if (reduce) return; if (!on) this.start(); const k = Math.min(n || 50, Math.max(0, 120 - ps.length)); for (let i=0;i<k;i++) ps.push(mk(true, x, y)); },
     pause(){ on = false; cancelAnimationFrame(raf); },
     resume(){ if (!on && ps.length){ on = true; frame(); } },
     setMode(m){ mode = m; ps.forEach(p => { if (!p.burst) p.k = pick(); }); },
@@ -193,13 +197,13 @@ const ART = {
     return `<svg class="ev-art" viewBox="0 0 200 200" aria-hidden="true"><path${D(.02,.2)} d="M20 190H180"/>${seat}${thalis}${server}</svg>`;
   },
   raas(){
+    /* clap garba around the garbo (no dandiya sticks) */
     const cols = ['#F2A52B','#C8324A','#2FA36B','#3B6FD6','#E2C987','#D4566A'];
     let bulbs = '', ring = '';
     for (let i=0;i<9;i++){ const x = 12+i*22, tt = x/200; bulbs += `<circle class="bulb" cx="${x}" cy="${f1(18+104*tt*(1-tt))}" r="3.5" fill="${cols[i%6]}" style="animation-delay:${(i*.27).toFixed(2)}s"/>`; }
     for (let i=0;i<8;i++){
       const male = i % 2 === 1;
-      const stick = male ? `<path d="M-11 -63L-17 -72M11 -63L17 -72" stroke="#E2C987" stroke-width="2" stroke-linecap="round"/>` : '';
-      ring += `<g class="gr">${fig(0, 0, 1, male ? 'm' : 'f', { arms:[[-8,-6,-3,-14],[8,-6,3,-14]], armCls:['clapL','clapR'], cls:'bob', d:[.1,.4], extra: stick })}</g>`;
+      ring += `<g class="gr">${fig(0, 0, 1, male ? 'm' : 'f', { arms:[[-8,-6,-3,-14],[8,-6,3,-14]], armCls:['clapL','clapR'], cls:'bob', d:[.1,.4] })}</g>`;
     }
     const garbo = `<path${DP('pp',.15,.35)} d="M88 132C78 132 76 116 86 110H114C124 116 122 132 112 132Z"/>${pop(.3,'<g class="flk"><path d="M100 92C95 99 96 106 100 108C104 106 105 99 100 92Z" fill="#FFC94D"/></g>')}${pop(.32,'<circle cx="92" cy="121" r="1.8" fill="#FFD978"/><circle cx="100" cy="124" r="1.8" fill="#FFD978"/><circle cx="108" cy="121" r="1.8" fill="#FFD978"/>')}`;
     return `<svg class="ev-art" viewBox="0 0 200 200" aria-hidden="true"><path class="ln" d="M0 14Q100 66 200 14" style="stroke-width:1"/>${bulbs}${garbo}<g>${ring}</g></svg>`;
@@ -260,7 +264,7 @@ const SCN = {
           <p class="c-inv">${esc(t('cardInv'))}</p><div class="c-rule"></div>
           <p class="c-names">${esc(f[0])} <i>&amp;</i> ${esc(f[1])}</p><p class="c-date">${esc(COUPLE.dates[ty][lang])}</p><p class="c-tag">#smrit</p></div>
         <div class="env-front vel"><p class="addr">${esc(addr)}</p></div>
-        <svg class="vline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36L50 62L100 36"/></svg>
+        <svg class="vline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 58L100 0"/></svg>
         <div class="flap"><div class="f vel"></div><div class="b"></div></div>
         <div class="rib${broken ? ' gone' : ''}" id="rib"><div class="rb-v"></div><div class="rb-h"></div>${BOW}<div class="pull" id="pull" role="button" tabindex="0" aria-label="${esc(t('pullRib'))}"></div></div>
       </div>
@@ -268,23 +272,26 @@ const SCN = {
     </section>`;
   },
   bless(){
+    const shl = [].concat(SHLOKA[lang] || []).map(x => `<p class="shl" data-t="${esc(x)}"></p>`).join('');
     return `<section class="scene s-paper" data-k="bless" data-pic="bless" data-r=".2,.66"><svg class="art" viewBox="0 0 120 160" aria-hidden="true">${KAL(.02,.5)}</svg>
-      <p class="script big" data-t="${esc(t('jj'))}"></p><p class="shl" data-t="${esc(SHLOKA[lang])}"></p><p class="sub" data-t="${esc(t('blessLine'))}"></p></section>`;
+      <div class="shls">${shl}</div><p class="script big" data-t="${esc(t('jj'))}"></p><p class="sub" data-t="${esc(t('blessLine'))}"></p></section>`;
   },
   couple(){
     const c = COUPLE, f = c.first[lang], s = c.smit[lang], a = c.amrita[lang];
-    const lines = arr => arr.map(x => `<p class="fam2" data-t="${esc(x)}"></p>`).join('');
+    const lines = arr => (arr || []).map(x => `<p class="fam2" data-t="${esc(x)}"></p>`).join('');
     const beads = n => Array.from({length:n}, (_, i) => `<span class="${i%3 === 2 ? 'lf' : i%3 === 1 ? 'mo' : 'mg'}"></span>`).join('');
+    const mem = c.memory && c.memory[lang] ? `<p class="mem2" data-t="${esc(c.memory[lang])}"></p>` : '';
+    const at = (c.memoryAt && c.memoryAt[lang]) || 'end';
     return `<section class="scene s-dusk lt" data-k="names" data-pic="couple" data-r=".18,.74">
       <div class="sky decor">${starsHTML(30, 50)}</div>
       <svg class="haveli decor" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${HAVELI}" fill="currentColor"/><path d="M40 130v-12a6 6 0 0 1 12 0v12zM140 120v-16a10 10 0 0 1 20 0v16zM248 130v-12a6 6 0 0 1 12 0v12z" fill="#F2B45A" opacity=".7"/></svg>
       <div class="mandap decor"><svg viewBox="0 0 300 360" aria-hidden="true">${MANDAP}</svg></div>
       <div class="garl l decor"><div class="gw">${beads(14)}</div></div><div class="garl r decor"><div class="gw">${beads(11)}</div></div>
       <div class="cp-txt"><p class="sub" data-t="${esc(t('weddingOf'))}"></p>
-        ${lines(s.pre)}<p class="script mid nm" data-t="${esc(f[0])}"></p>${lines(s.post)}
+        ${lines(s.pre)}${at === 'smitPre' ? mem : ''}<p class="script mid nm" data-t="${esc(f[0])}"></p>${lines(s.post)}${at === 'smitPost' ? mem : ''}
         <p class="amp fx">&amp;</p>
         ${lines(a.pre)}<p class="script mid nm" data-t="${esc(f[1])}"></p>${lines(a.post)}
-        <p class="mem2" data-t="${esc(c.memory[lang])}"></p></div>
+        ${at === 'end' ? mem : ''}</div>
       <div class="diyas decor">${[0,1,2,3,4].map(i => DIYA(.12+i*.07)).join('')}</div>
     </section>`;
   },
@@ -301,7 +308,7 @@ const SCN = {
   },
   final(){
     return `<section class="scene s-paper" data-k="final" data-pic="final" data-r=".08,.45"><svg class="art sm" viewBox="0 0 24 24" aria-hidden="true"><path${D(.02,.3)} d="M12 20c-3-2-6-5-6-9 3 0 5 1 6 3 1-2 3-3 6-3 0 4-3 7-6 9z"/><path${D(.1,.35)} d="M12 14c-1-3 0-6 0-9 1 3 1 6 0 9z"/></svg>
-      <p class="big-it" data-t="${esc(t('closeLine'))}"></p>
+      <p class="big-it"><span class="em" data-t="${esc(t('closeEm'))}"></span> <span data-t="${esc(t('closeRest'))}"></span></p>
       <div class="count fx" id="count"></div><p class="count-note fx" id="countNote"></p>
       <button class="btn solid fx" type="button" data-go="after">${esc(t('replyBelow'))}</button></section>`;
   }
@@ -344,16 +351,16 @@ const HOOK = {
     fl.style.transform = `rotateX(${ang.toFixed(1)}deg)`; fl.style.zIndex = ang > 90 ? 1 : 5;
     sc.el.querySelector('.ecard').style.transform = `translateY(${(-sm(seg(e,.3,.78))*50).toFixed(1)}%)`;
   },
-  names(e, sc){ once(sc, e > .5, () => burstAt(.5, .3, 50)); },
+  names(e, sc){ once(sc, e > .5, () => burstAt(.5, .3, 40)); },
   'ev-mandap'(e, sc){ const k = sm(seg(e,.18,.5)); sc.el.querySelector('.pole').style.transform = `translateY(${((1-k)*60).toFixed(1)}px)`; },
   'ev-mameru'(e, sc){
     const k = sm(seg(e,.08,.5)); sc.el.querySelector('.walk').style.transform = `translateX(${((k-1)*80).toFixed(1)}px)`;
     const l = sm(seg(e,.55,.7)), lid = sc.el.querySelector('.lid');
     lid.style.transform = `translate(${(-l*6).toFixed(1)}px,${(-l*12).toFixed(1)}px) rotate(${(-l*18).toFixed(1)}deg)`;
-    once(sc, e > .66, () => burstEl(sc.el.querySelector('.ev-name'), 24));
+    once(sc, e > .66, () => burstEl(sc.el.querySelector('.ev-name'), 20));
   },
-  'ev-pithi'(e, sc){ once(sc, e > .5, () => burstEl(sc.el.querySelector('.ev-name'), 20)); },
-  'ev-raas'(e, sc){ once(sc, e > .55, () => burstEl(sc.el.querySelector('.ev-name'), 30)); },
+  'ev-pithi'(e, sc){ once(sc, e > .5, () => burstEl(sc.el.querySelector('.ev-name'), 18)); },
+  'ev-raas'(e, sc){ once(sc, e > .55, () => burstEl(sc.el.querySelector('.ev-name'), 24)); },
   'ev-jaan'(e, sc){
     const k = sm(seg(e,.05,.8));
     sc.el.querySelector('.night').style.opacity = 1-k; sc.el.querySelector('.dawn').style.opacity = k;
@@ -366,7 +373,7 @@ const HOOK = {
     const k = sm(seg(e,.3,.56));
     sc.el.querySelector('.hb').style.transform = `translateX(${(-34 + k*42).toFixed(1)}px)`;
     sc.el.querySelector('.hg').style.transform = `translateX(${(34 - k*42).toFixed(1)}px)`;
-    once(sc, e > .58, () => burstAt(.5, .3, 70));
+    once(sc, e > .58, () => burstAt(.5, .3, 50));
   }
 };
 const LIVE = {
@@ -397,6 +404,7 @@ function setE(sc, e){
   apply(sc, e);
 }
 function showLayer(sc, on){ sc.el.style.visibility = sc.bg.style.visibility = on ? 'visible' : 'hidden'; }
+const canSwipe = () => !busy || performance.now() - shownAt >= GAP();
 function show(i, dir){
   const prev = SC[idx], next = SC[i];
   if (prev && prev !== next){
@@ -407,13 +415,22 @@ function show(i, dir){
   idx = i; next.fired = false; next.el.style.transition = next.bg.style.transition = ''; showLayer(next, true);
   requestAnimationFrame(() => next.bg.classList.add('on'));
   $$('.tapfb', next.el).forEach(b => { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; });
+  const delay = prev && prev !== next ? 250 : 0;
+  shownAt = performance.now() + delay;
   if (reduce){ setE(next, HOLD); anim = null; busy = false; }
-  else { setE(next, 0); anim = { sc: next, t0: performance.now() + (prev && prev !== next ? 250 : 0), dur: dir < 0 ? 1700 : 3600 }; busy = true; }
+  else { setE(next, 0); anim = { sc: next, t0: performance.now() + delay, dur: dir < 0 ? 1500 : 3000 }; busy = true; }
   dotsUpdate(); hintUpdate();
+  clearTimeout(hintT); hintT = setTimeout(hintUpdate, GAP() + delay + 30);
+  VID.sync();
 }
 function go(dir){
-  if (!ready || busy) return;
-  if (!broken){ const b = $('.bow'); if (b && b.animate) b.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}], {duration:500}); return; }
+  if (!ready) return;
+  if (!broken){
+    if (dir > 0){ untie(); return; }
+    const b = $('.bow'); if (b && b.animate) b.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}], {duration:500});
+    return;
+  }
+  if (!canSwipe()) return;
   const n = idx + dir;
   if (n < 0) return;
   if (n >= SC.length){ leaveStory(); return; }
@@ -436,10 +453,10 @@ function buildStory(keep){
   idx = i; anim = null; busy = false;
   const cur = SC[i]; showLayer(cur, true); cur.bg.classList.add('on');
   if (i === 0 && !broken) setE(cur, 0); else { cur.fired = true; setE(cur, HOLD); }
-  applyPics(); dotsUpdate(); hintUpdate();
+  applyPics(); dotsUpdate(); hintUpdate(); VID.sync();
 }
 function dotsUpdate(){ $$('#dots i').forEach((d,j) => d.classList.toggle('on', j === idx)); $('#dots').style.opacity = broken ? 1 : 0; }
-function hintUpdate(){ $('#hint').style.opacity = broken && !busy ? 1 : 0; $('#skip').classList.toggle('on', broken && idx < SC.length - 1); }
+function hintUpdate(){ $('#hint').style.opacity = broken && canSwipe() ? 1 : 0; $('#skip').classList.toggle('on', broken && idx < SC.length - 1); }
 function loop(now){
   if (anim && now >= anim.t0){
     const k = clamp((now - anim.t0)/anim.dur, 0, 1);
@@ -449,20 +466,23 @@ function loop(now){
   const a = SC[idx]; if (a && LIVE[a.k] && a.e > 0) LIVE[a.k](now, a);
   requestAnimationFrame(loop);
 }
-function lockStory(v){ inStory = v; document.documentElement.classList.toggle('lock', v); }
+function lockStory(v){ inStory = v; document.documentElement.classList.toggle('lock', v); VID.sync(); }
 function leaveStory(){ lockStory(false); leftAt = performance.now(); maxY = 0; $('#after').scrollIntoView({ behavior:'smooth' }); }
 
-/* ---------- painted images (looks 2 and 3) ---------- */
-function picUrl(o, p){ return `${CONFIG.imgFolder}/${PIC_PREFIX[o]}-${p}.jpg`; }
+/* ---------- painted images (looks 2 and 3): Drive links from PIC_IDS, else the img folder ---------- */
+function picUrl(o, p){
+  const id = typeof PIC_IDS !== 'undefined' && PIC_IDS[o] && PIC_IDS[o][p];
+  return id ? `https://lh3.googleusercontent.com/d/${id}=w1080` : `${CONFIG.imgFolder}/${PIC_PREFIX[o]}-${p}.jpg`;
+}
 function preloadPics(o){
   if (o < 2) return;
   PIC_PAGES.forEach(p => {
     if (PICS[o][p] !== undefined) return;
     PICS[o][p] = null;
-    const im = new Image();
-    im.onload = () => { PICS[o][p] = true; applyPics(); };
-    im.onerror = () => { PICS[o][p] = false; applyPics(); };
-    im.src = picUrl(o, p);
+    const im = new Image(), url = picUrl(o, p);
+    im.onload = () => { if (url === picUrl(o, p)){ PICS[o][p] = true; applyPics(); } };
+    im.onerror = () => { if (url === picUrl(o, p) && PICS[o][p] !== true){ PICS[o][p] = false; applyPics(); } };
+    im.src = url;
   });
 }
 function applyPics(){
@@ -473,14 +493,73 @@ function applyPics(){
   });
   const pc = $('#picCount');
   if (pc) pc.textContent = opt < 2 ? 'not needed' : PIC_PAGES.filter(p => PICS[opt][p] === true).length + ' / ' + PIC_PAGES.length + ' found';
+  VID.count();
 }
+
+/* ---------- video clips (looks 2 and 3) ----------
+   <look>-<page>.mp4 (e.g. haveli-raas.mp4) next to index.html is found automatically and plays muted on a loop
+   over that page's painting. The painting shows until the clip plays, and stays if the clip is missing or blocked.
+   Only the current and next page's clips download. */
+const VID = (() => {
+  const found = { 2: {}, 3: {} };
+  const url = (o, p) => `${PIC_PREFIX[o]}-${p}.mp4`;
+  const off = () => CONFIG.videos === false || reduce || !!(navigator.connection && navigator.connection.saveData);
+  const el = sc => sc.bg.querySelector('video.pvid');
+  function probe(o){
+    if (o < 2 || off()) return;
+    PIC_PAGES.forEach(p => {
+      if (found[o][p] !== undefined) return;
+      found[o][p] = null;
+      fetch(url(o, p), { method: 'HEAD', cache: 'no-store' })
+        .then(r => { found[o][p] = r.ok; })
+        .catch(() => { found[o][p] = false; })
+        .then(() => { count(); sync(); });
+    });
+  }
+  function make(sc){
+    const v = document.createElement('video'), o = opt, p = sc.pic;
+    v.className = 'pvid';
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.preload = 'none';
+    v.dataset.o = String(o); v.dataset.src = url(o, p);
+    v.addEventListener('playing', () => v.classList.add('on'));
+    v.addEventListener('timeupdate', () => { if (v.duration && v.currentTime > v.duration - .7) v.classList.remove('on'); });
+    v.addEventListener('ended', () => { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); });
+    v.addEventListener('error', () => { found[o][p] = false; v.remove(); count(); });
+    sc.bg.querySelector('.pbg').appendChild(v);
+    return v;
+  }
+  function sync(){
+    if (!SC.length) return;
+    SC.forEach((sc, i) => {
+      let v = el(sc);
+      const has = opt > 1 && !off() && found[opt] && found[opt][sc.pic] === true;
+      if (!has){ if (v) v.remove(); return; }
+      if (v && v.dataset.o !== String(opt)){ v.remove(); v = null; }
+      const near = i === idx || i === idx + 1;
+      if (!v){ if (!near) return; v = make(sc); }
+      if (near && !v.getAttribute('src')){ v.preload = 'auto'; v.src = v.dataset.src; }
+      if (i === idx && inStory){ const pr = v.play(); if (pr) pr.catch(() => {}); }
+      else if (!v.paused) v.pause();
+    });
+  }
+  function count(){
+    const pc = $('#picCount');
+    if (!pc || opt < 2) return;
+    const n = PIC_PAGES.filter(p => found[opt][p] === true).length;
+    pc.textContent = pc.textContent.replace(/ · clips.*$/, '') + ' · clips ' + n;
+  }
+  function reset(){ SC.forEach(sc => { const v = el(sc); if (v) v.remove(); }); probe(opt); sync(); count(); }
+  return { probe, sync, count, reset };
+})();
 function setOpt(o){
   opt = +o || 1; document.documentElement.dataset.opt = opt;
   $$('#review [data-opt]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.opt === opt)));
-  store('inv-opt', String(opt)); preloadPics(opt); applyPics();
+  store('inv-opt', String(opt)); preloadPics(opt); applyPics(); VID.reset();
 }
 
-/* ---------- ribbon bow: pull to the right to untie ---------- */
+/* ---------- ribbon bow: tap it, pull it (any direction), swipe up, or press "Tap to open" ---------- */
 let rdrag = null, ru = 0;
 const RIB_MAX = 150;
 function ribSet(u, dx){
@@ -491,11 +570,16 @@ function ribSet(u, dx){
   q('.kn').setAttribute('transform', `translate(${(14*u).toFixed(1)} 0)`);
   q('.rb-h').style.transform = `translateX(${(dx*.35).toFixed(1)}px)`;
 }
-function ribDown(e){ if (!ready || broken) return; e.preventDefault(); rdrag = { x: e.clientX }; ru = 0; $('#rib').classList.add('drag'); }
-function ribMove(e){ if (!rdrag) return; const dx = clamp(e.clientX - rdrag.x, 0, RIB_MAX); ru = dx/RIB_MAX; ribSet(ru, dx); }
+function ribDown(e){ if (!ready || broken) return; e.preventDefault(); rdrag = { x: e.clientX, y: e.clientY, t: performance.now(), m: 0 }; ru = 0; $('#rib').classList.add('drag'); }
+function ribMove(e){
+  if (!rdrag) return;
+  const ax = Math.abs(e.clientX - rdrag.x), ay = Math.abs(e.clientY - rdrag.y);
+  rdrag.m = Math.max(rdrag.m, ax, ay);
+  const dx = clamp(Math.max(ax, ay), 0, RIB_MAX); ru = dx/RIB_MAX; ribSet(ru, dx);
+}
 function ribUp(){
-  if (!rdrag) return; rdrag = null; const r = $('#rib'); if (r) r.classList.remove('drag');
-  if (ru > .55){ untie(); return; }
+  if (!rdrag) return; const d = rdrag; rdrag = null; const r = $('#rib'); if (r) r.classList.remove('drag');
+  if (ru > .4 || (d.m < 12 && performance.now() - d.t < 700)){ untie(); return; }
   const u0 = ru, t0 = performance.now();
   const st = now => { const k = clamp((now - t0)/300, 0, 1), u = u0*(1-easeIO(k)); ribSet(u, u*RIB_MAX); if (k < 1) requestAnimationFrame(st); };
   requestAnimationFrame(st);
@@ -505,10 +589,12 @@ function untie(){
   broken = true;
   const r = $('#rib'); if (r) r.classList.add('gone');
   const h = $('.env-hint'); if (h) h.classList.add('off');
-  Petals.start(); burstEl($('.bow'), 50);
+  Petals.start(); burstEl($('.bow'), 40);
   if (CONFIG.music) aud.play().then(() => $('#musicBtn').classList.add('on')).catch(() => {});
   SC[0].fired = false; anim = { sc: SC[0], t0: performance.now() + 600, dur: 3800 }; busy = true;
+  shownAt = performance.now() + 1400;
   dotsUpdate(); hintUpdate();
+  clearTimeout(hintT); hintT = setTimeout(hintUpdate, GAP() + 1430);
 }
 
 /* ---------- date scroll: hold and pull down to unroll ---------- */
@@ -523,7 +609,7 @@ function scrAnim(a, b){
   const st = now => {
     const k = clamp((now - t0)/dur, 0, 1); scrSet(a + (b-a)*easeIO(k));
     if (k < 1){ requestAnimationFrame(st); return; }
-    if (b === SCR_MAX && !scrollOpen){ scrollOpen = true; const s = $('#scroll'); s.classList.add('done'); burstEl(s, 40); }
+    if (b === SCR_MAX && !scrollOpen){ scrollOpen = true; const s = $('#scroll'); s.classList.add('done'); burstEl(s, 30); }
   };
   requestAnimationFrame(st);
 }
@@ -702,6 +788,7 @@ addEventListener('resize', () => Petals.size());
 $$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; setLangUI(); store('inv-lang', lang); if (ready) buildAll(true); }));
 document.addEventListener('click', e => {
   if (e.target.closest('#tapOpen')){ untie(); return; }
+  if (!broken && e.target.closest('.s-env .env')){ untie(); return; }
   if (e.target.closest('#scrollTap')){ if (!scrollOpen) scrAnim(SCR_MIN, SCR_MAX); return; }
   const c = e.target.closest('[data-ics]'); if (c){ addToCalendar(c.dataset.ics); return; }
   if (e.target.closest('[data-go="after"]') || e.target.closest('#skip')){ if (broken) leaveStory(); return; }
