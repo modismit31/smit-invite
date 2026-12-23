@@ -1,8 +1,9 @@
-/* Smit & Amrita invitation, config version 6.8 (24 Dec 2026)
+/* Smit & Amrita invitation, config version 6.9 (24 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
    Works with index.html v6.8 and app.js v6.2.
-   6.8: Gujarati grandparents line = 'પૂ. દાદાજી સ્વ. શશિકાંતભાઈ તથા પૂ. દાદીમા સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે'.
-   6.7: lockMsg = text on the closed cover page shown for the plain site address (no personal link).
+   6.9: fourth invocation line 'Shree Mulji Daday Namah'; grandparents now named in the blessing line on the blessing page
+        (no separate memory line on the couple page).
+   6.8: Gujarati grandparents line (now merged into blessLine). 6.7: lockMsg for the closed cover page.
    6.6: envelope card line without "and your family"; Mandap Ropan line mentions the manek stambh.
    6.5: review panel off. 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
 const CONFIG = {
@@ -59,15 +60,14 @@ const COUPLE = {
            gu: { pre: ['રીટાબેન તથા કલ્પેશભાઈ મોદીના સુપુત્ર'], post: [] } },
   amrita:{ en: { pre: [], post: ['Daughter of Bhartiben & Shaileshbhai Kothari'] },
            gu: { pre: ['ભારતીબેન તથા શૈલેષભાઈ કોઠારીની સુપુત્રી'], post: [] } },
-  memory:{ en: 'In loving memory of Late Pushpaben & Late Shashikant Modi', gu: 'પૂ. દાદાજી સ્વ. શશિકાંતભાઈ તથા પૂ. દાદીમા સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે' },
-  /* Where the grandparents' line sits: 'smitPost' = right after the lines below Smit's name,
-     'smitPre' = right after the lines above Smit's name (the Gujarati parents line), 'end' = at the very bottom. */
+  /* Grandparents are now named in the blessing line (UI.blessLine). Leave these empty to show no extra line on the couple page. */
+  memory:{ en: '', gu: '' },
   memoryAt: { en: 'smitPost', gu: 'smitPre' }
 };
 /* Invocation lines on the blessing page (each item is one line). "Jai Jinendra" follows them in large script. */
 const SHLOKA = {
-  en: ['॥ श्री गणेशाय नमः ॥', '॥ श्री अंबे माताय नमः ॥', '॥ श्री महावीराय नमः ॥'],
-  gu: ['॥ શ્રી ગણેશાય નમઃ ॥', '॥ શ્રી અંબે માતાય નમઃ ॥', '॥ શ્રી મહાવીરાય નમઃ ॥']
+  en: ['॥ श्री गणेशाय नमः ॥', '॥ श्री अंबे माताय नमः ॥', '॥ श्री महावीराय नमः ॥', '॥ श्री मूलजी दादाय नमः ॥'],
+  gu: ['॥ શ્રી ગણેશાય નમઃ ॥', '॥ શ્રી અંબે માતાય નમઃ ॥', '॥ શ્રી મહાવીરાય નમઃ ॥', '॥ શ્રી મૂળજી દાદાય નમઃ ॥']
 };
 const DAYS = {
   27: { en: 'Wednesday, 27 January', gu: 'બુધવાર, 27 જાન્યુઆરી', short: { en: '27 Jan', gu: '27 જાન્યુ.' }, wd: { en: 'Wednesday', gu: 'બુધવાર' } },
@@ -105,7 +105,7 @@ const UI = {
   en: { jj:'Jai Jinendra', dear:'Dear', dearGuest:'Dear Guest', forYou:'For you',
     cardInv:'With great joy, you are warmly invited to the wedding celebrations of',
     pullRib:'Tap or pull the ribbon', tapOpen:'Tap to open', pullScroll:'Pull down to unroll ↓',
-    blessLine:'With the blessings of God and our elders', weddingOf:'The wedding of', saveDate:'Save the date', month:'January 2027',
+    blessLine:'With the blessings of God, our elders, Late Shashikantbhai & Late Pushpaben Modi', weddingOf:'The wedding of', saveDate:'Save the date', month:'January 2027',
     wd1:'Wednesday · Thursday · Friday', swipe:'Swipe up', skip:'Skip ↓',
     closeEm:'Your presence', closeRest:'is what will make our celebration complete.', replyBelow:'Reply to the invitation',
     lockMsg:'Please open the personal invitation link sent to you.',
@@ -122,7 +122,7 @@ const UI = {
   gu: { jj:'જય જિનેન્દ્ર', dear:'આદરણીય', dearGuest:'આદરણીય મહેમાન', forYou:'આપના માટે',
     cardInv:'શુભ લગ્નોત્સવમાં પધારવા આપને સ્નેહભર્યું આમંત્રણ',
     pullRib:'રિબન પર ટેપ કરો અથવા ખેંચો', tapOpen:'ખોલવા ટેપ કરો', pullScroll:'ખોલવા નીચે ખેંચો ↓',
-    blessLine:'ઈશ્વર અને વડીલોના આશીર્વાદ સાથે', weddingOf:'શુભ લગ્નોત્સવ', saveDate:'શુભ અવસરની તારીખ', month:'જાન્યુઆરી 2027',
+    blessLine:'ઈશ્વર, વડીલો તથા સ્વ. શશિકાંતભાઈ અને સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે', weddingOf:'શુભ લગ્નોત્સવ', saveDate:'શુભ અવસરની તારીખ', month:'જાન્યુઆરી 2027',
     wd1:'બુધવાર · ગુરુવાર · શુક્રવાર', swipe:'ઉપર સ્વાઇપ કરો', skip:'વિગતો ↓',
     closeEm:'આપની ઉપસ્થિતિથી જ', closeRest:'અમારો પ્રસંગ સંપૂર્ણ થશે.', replyBelow:'આમંત્રણનો જવાબ આપશો',
     lockMsg:'કૃપા કરીને આપને મોકલેલી અંગત આમંત્રણ લિંક ખોલશો.',
