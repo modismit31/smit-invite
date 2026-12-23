@@ -1,4 +1,6 @@
-/* Smit & Amrita invitation, version 6.1 (23 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+/* Smit & Amrita invitation, version 6.2 (23 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+   6.2: when RSVP is connected (CONFIG.scriptUrl), the plain site address or an unrecognised link shows only a closed cover page
+        (no programme, venues or reply form) asking the guest to open their personal link, with the WhatsApp button.
    6.1: envelope address reads "For <name>" (no "the"), e.g. "For Bhavin & Family", "For Smit Modi".
    6: ribbon opens by tap, pull in any direction, swipe up or the "Tap to open" button; shorter wait between swipes (CONFIG.swipeGap);
       fainter flowers (CONFIG.petalAlpha); Drive images and video clips built in (were add-ons in config.js 5.2/5.3). */
@@ -107,6 +109,8 @@ function jsonp(params, ms=12000){
 const myType = () => (guest && guest.type === 1) ? 1 : 2;
 const myEvents = () => EVENTS.filter(e => e.types.includes(myType()));
 const canRsvp = () => !!(guest && guest.id);
+/* live site with no personal link (or an unrecognised one): show only the closed cover page */
+const isLocked = () => !!CONFIG.scriptUrl && guest !== 'pending' && !canRsvp();
 function venueOf(e){
   const v = VENUES[e.venue];
   if (!v.private) return { name: v.name[lang], addr: v.addr[lang], map: v.map };
@@ -272,6 +276,14 @@ const SCN = {
       <div class="env-hint${broken ? ' off' : ''}"><span class="ph">${esc(t('pullRib'))}</span><button class="link tapfb" type="button" id="tapOpen">${esc(t('tapOpen'))}</button></div>
     </section>`;
   },
+  locked(){
+    const f = COUPLE.first[lang];
+    const msg = guest === null ? (t('lockMsg') || t('publicNote')) : t('badLink');
+    const wa = CONFIG.whatsapp ? `<a class="btn fx" href="https://wa.me/${esc(CONFIG.whatsapp.replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(t('askWa'))}</a>` : '';
+    return `<section class="scene s-paper" data-k="lock" data-pic="cover" data-r=".05,.55"><svg class="art" viewBox="0 0 120 160" aria-hidden="true">${KAL(.02,.5)}</svg>
+      <p class="sub" data-t="${esc(t('jj'))}"></p><p class="script big" data-t="${esc(f[0] + ' & ' + f[1])}"></p>
+      <p class="ev-gloss" data-t="${esc(msg)}"></p><div class="ev-acts fx">${wa}</div></section>`;
+  },
   bless(){
     const shl = [].concat(SHLOKA[lang] || []).map(x => `<p class="shl" data-t="${esc(x)}"></p>`).join('');
     return `<section class="scene s-paper" data-k="bless" data-pic="bless" data-r=".2,.66"><svg class="art" viewBox="0 0 120 160" aria-hidden="true">${KAL(.02,.5)}</svg>
@@ -425,7 +437,7 @@ function show(i, dir){
   VID.sync();
 }
 function go(dir){
-  if (!ready) return;
+  if (!ready || isLocked()) return;
   if (!broken){
     if (dir > 0){ untie(); return; }
     const b = $('.bow'); if (b && b.animate) b.animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}], {duration:500});
@@ -438,7 +450,8 @@ function go(dir){
   show(n, dir);
 }
 function buildStory(keep){
-  const ids = ['env','bless','couple','date', ...myEvents().map(e => 'ev:' + e.key), 'final'];
+  const locked = isLocked();
+  const ids = locked ? ['locked'] : ['env','bless','couple','date', ...myEvents().map(e => 'ev:' + e.key), 'final'];
   $('#scenes').innerHTML = ids.map(id => id.startsWith('ev:') ? evScene(EVENTS.find(e => e.key === id.slice(3))) : SCN[id]()).join('');
   const bgs = $('#bgs'); bgs.innerHTML = '';
   SC = $$('#scenes .scene').map(el => {
@@ -449,15 +462,17 @@ function buildStory(keep){
   });
   $('#dots').innerHTML = SC.map(() => '<i></i>').join('');
   $('#hint span').textContent = t('swipe'); $('#skip').textContent = t('skip');
+  if (locked) broken = true;
   const i = keep ? Math.min(idx, SC.length-1) : 0;
   SC.forEach((sc, j) => { if (j !== i){ showLayer(sc, false); sc.el.style.opacity = sc.bg.style.opacity = 0; } });
   idx = i; anim = null; busy = false;
   const cur = SC[i]; showLayer(cur, true); cur.bg.classList.add('on');
-  if (i === 0 && !broken) setE(cur, 0); else { cur.fired = true; setE(cur, HOLD); }
+  if (locked && !reduce){ setE(cur, 0); anim = { sc: cur, t0: performance.now() + 300, dur: 2600 }; busy = true; }
+  else if (i === 0 && !broken) setE(cur, 0); else { cur.fired = true; setE(cur, HOLD); }
   applyPics(); dotsUpdate(); hintUpdate(); VID.sync();
 }
-function dotsUpdate(){ $$('#dots i').forEach((d,j) => d.classList.toggle('on', j === idx)); $('#dots').style.opacity = broken ? 1 : 0; }
-function hintUpdate(){ $('#hint').style.opacity = broken && canSwipe() ? 1 : 0; $('#skip').classList.toggle('on', broken && idx < SC.length - 1); }
+function dotsUpdate(){ $$('#dots i').forEach((d,j) => d.classList.toggle('on', j === idx)); $('#dots').style.opacity = broken && !isLocked() ? 1 : 0; }
+function hintUpdate(){ const lk = isLocked(); $('#hint').style.opacity = broken && !lk && canSwipe() ? 1 : 0; $('#skip').classList.toggle('on', broken && !lk && idx < SC.length - 1); }
 function loop(now){
   if (anim && now >= anim.t0){
     const k = clamp((now - anim.t0)/anim.dur, 0, 1);
@@ -468,7 +483,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 function lockStory(v){ inStory = v; document.documentElement.classList.toggle('lock', v); VID.sync(); }
-function leaveStory(){ lockStory(false); leftAt = performance.now(); maxY = 0; $('#after').scrollIntoView({ behavior:'smooth' }); }
+function leaveStory(){ if (isLocked()) return; lockStory(false); leftAt = performance.now(); maxY = 0; $('#after').scrollIntoView({ behavior:'smooth' }); }
 
 /* ---------- painted images (looks 2 and 3): Drive links from PIC_IDS, else the img folder ---------- */
 function picUrl(o, p){
@@ -655,6 +670,9 @@ addEventListener('scroll', () => {
 
 /* ---------- after the story ---------- */
 function renderAfter(){
+  const locked = isLocked();
+  $('#after').hidden = locked;
+  if (locked){ $('#musicBtn').hidden = true; return; }
   $('#glTitle').textContent = t('glance');
   $('#glance').innerHTML = myEvents().map(e => { const v = venueOf(e);
     return `<div class="gl"><p class="gl-t">${esc(DAYS[e.day].short[lang])} · ${esc(e.t[lang])}</p><p class="gl-n">${esc(e[lang].name)}</p><p class="gl-v">${v ? esc(v.name) : esc(t('privVenue'))}${v && v.map ? ` · <a href="${esc(v.map)}" target="_blank" rel="noopener">${esc(t('directions'))}</a>` : ''}</p></div>`; }).join('');

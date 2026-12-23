@@ -1,7 +1,10 @@
-/* Smit & Amrita invitation, config version 6.5 (23 Dec 2026)
+/* Smit & Amrita invitation, config version 6.8 (24 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
-   Works with index.html v6.4 and app.js v6.1.
-   6.5: review panel switched off (final). 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
+   Works with index.html v6.8 and app.js v6.2.
+   6.8: Gujarati grandparents line = 'પૂ. દાદાજી સ્વ. શશિકાંતભાઈ તથા પૂ. દાદીમા સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે'.
+   6.7: lockMsg = text on the closed cover page shown for the plain site address (no personal link).
+   6.6: envelope card line without "and your family"; Mandap Ropan line mentions the manek stambh.
+   6.5: review panel off. 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
 const CONFIG = {
   scriptUrl: 'https://script.google.com/macros/s/AKfycbw6jtLXS66PNCwU4YxvjGlsDrXAtpcKsNoKVmiHim45Y6NZTIIERjef6OX72fexFZ_9Ow/exec', // RSVP web app (Google Apps Script)
   whatsapp: '918460014695', // WhatsApp number with country code, digits only (+91 84600 14695)
@@ -56,7 +59,7 @@ const COUPLE = {
            gu: { pre: ['રીટાબેન તથા કલ્પેશભાઈ મોદીના સુપુત્ર'], post: [] } },
   amrita:{ en: { pre: [], post: ['Daughter of Bhartiben & Shaileshbhai Kothari'] },
            gu: { pre: ['ભારતીબેન તથા શૈલેષભાઈ કોઠારીની સુપુત્રી'], post: [] } },
-  memory:{ en: 'In loving memory of Late Pushpaben & Late Shashikant Modi', gu: 'સ્વ. પુષ્પાબેન તથા સ્વ. શશિકાંતભાઈ મોદીની પુણ્ય સ્મૃતિમાં' },
+  memory:{ en: 'In loving memory of Late Pushpaben & Late Shashikant Modi', gu: 'પૂ. દાદાજી સ્વ. શશિકાંતભાઈ તથા પૂ. દાદીમા સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે' },
   /* Where the grandparents' line sits: 'smitPost' = right after the lines below Smit's name,
      'smitPre' = right after the lines above Smit's name (the Gujarati parents line), 'end' = at the very bottom. */
   memoryAt: { en: 'smitPost', gu: 'smitPre' }
@@ -84,7 +87,7 @@ const EVENTS = [
   { key:'sanji', day:27, time:'16:00', dur:180, venue:'home', types:[1], t:{en:'4:00 PM', gu:'સાંજે 4:00'},
     en:{name:'Sanji', gloss:'An evening of traditional wedding songs with family'}, gu:{name:'સાંજી', gloss:'પરિવાર સાથે લગ્નગીતોની સાંજ'} },
   { key:'mandap', day:28, time:'08:00', dur:90, venue:'shreeji', types:[1,2], t:{en:'8:00 AM', gu:'સવારે 8:00'},
-    en:{name:'Mandap Ropan', gloss:'Raising the mandap, the auspicious start of the rituals'}, gu:{name:'મંડપ રોપણ', gloss:'મંડપ રોપણ સાથે લગ્ન વિધિઓની શુભ શરૂઆત'} },
+    en:{name:'Mandap Ropan', gloss:'Planting the manek stambh, the auspicious start of the rituals'}, gu:{name:'મંડપ રોપણ', gloss:'માણેક સ્તંભ રોપણ સાથે લગ્ન વિધિઓની શુભ શરૂઆત'} },
   { key:'mameru', day:28, time:'10:00', dur:90, venue:'shreeji', types:[1,2], t:{en:'10:00 AM', gu:'સવારે 10:00'},
     en:{name:'Mameru', gloss:'Gifts and blessings from the maternal family'}, gu:{name:'મામેરું', gloss:'મોસાળ પક્ષ તરફથી ભેટ અને આશીર્વાદ'} },
   { key:'pithi', day:28, time:'14:00', dur:120, venue:'shreeji', types:[1,2], t:{en:'2:00 PM', gu:'બપોરે 2:00'},
@@ -100,11 +103,12 @@ const EVENTS = [
 ];
 const UI = {
   en: { jj:'Jai Jinendra', dear:'Dear', dearGuest:'Dear Guest', forYou:'For you',
-    cardInv:'With great joy, you and your family are warmly invited to the wedding celebrations of',
+    cardInv:'With great joy, you are warmly invited to the wedding celebrations of',
     pullRib:'Tap or pull the ribbon', tapOpen:'Tap to open', pullScroll:'Pull down to unroll ↓',
     blessLine:'With the blessings of God and our elders', weddingOf:'The wedding of', saveDate:'Save the date', month:'January 2027',
     wd1:'Wednesday · Thursday · Friday', swipe:'Swipe up', skip:'Skip ↓',
     closeEm:'Your presence', closeRest:'is what will make our celebration complete.', replyBelow:'Reply to the invitation',
+    lockMsg:'Please open the personal invitation link sent to you.',
     glance:'At a glance', cdD:'Days', cdH:'Hours', cdM:'Min', cdS:'Sec', cdNote:'until the celebrations begin', cdOn:'The celebrations have begun',
     directions:'Directions', cal:'Add to calendar', privVenue:'Venue details are shared privately',
     rsvp:'RSVP', name:'Name', will:'Will you attend?', yes:'Yes, we will be there', no:'Regretfully, we cannot make it',
@@ -116,11 +120,12 @@ const UI = {
     badLink:'This link was not recognised. Please use the link sent to you, or message us on WhatsApp.', closed:'Replies are now closed. Please message us on WhatsApp.',
     askWa:'Message us on WhatsApp', closeSig:'Smit & Amrita', closeJJ:'Jai Jinendra', foot:'Smit & Amrita · January 2027' },
   gu: { jj:'જય જિનેન્દ્ર', dear:'આદરણીય', dearGuest:'આદરણીય મહેમાન', forYou:'આપના માટે',
-    cardInv:'શુભ લગ્નોત્સવમાં પધારવા આપને સહપરિવાર સ્નેહભર્યું આમંત્રણ',
+    cardInv:'શુભ લગ્નોત્સવમાં પધારવા આપને સ્નેહભર્યું આમંત્રણ',
     pullRib:'રિબન પર ટેપ કરો અથવા ખેંચો', tapOpen:'ખોલવા ટેપ કરો', pullScroll:'ખોલવા નીચે ખેંચો ↓',
     blessLine:'ઈશ્વર અને વડીલોના આશીર્વાદ સાથે', weddingOf:'શુભ લગ્નોત્સવ', saveDate:'શુભ અવસરની તારીખ', month:'જાન્યુઆરી 2027',
     wd1:'બુધવાર · ગુરુવાર · શુક્રવાર', swipe:'ઉપર સ્વાઇપ કરો', skip:'વિગતો ↓',
     closeEm:'આપની ઉપસ્થિતિથી જ', closeRest:'અમારો પ્રસંગ સંપૂર્ણ થશે.', replyBelow:'આમંત્રણનો જવાબ આપશો',
+    lockMsg:'કૃપા કરીને આપને મોકલેલી અંગત આમંત્રણ લિંક ખોલશો.',
     glance:'એક નજરે', cdD:'દિવસ', cdH:'કલાક', cdM:'મિનિટ', cdS:'સેકન્ડ', cdNote:'ઉત્સવ શરૂ થવામાં', cdOn:'ઉત્સવ શરૂ થઈ ગયો છે',
     directions:'રસ્તો જુઓ', cal:'કેલેન્ડરમાં ઉમેરો', privVenue:'સ્થળની વિગતો ખાનગીમાં જણાવવામાં આવશે',
     rsvp:'આપના પ્રતિભાવની સ્નેહપૂર્વક પ્રતીક્ષા', name:'નામ', will:'આપ પધારશો?', yes:'હા, અમે અવશ્ય પધારીશું', no:'ક્ષમા કરશો, અમે પધારી શકીશું નહીં',
@@ -134,6 +139,6 @@ const UI = {
 };
 const DEMO = {
   DEMO1: { ok:true, id:'DEMO1', name:'Shah Family', nameGu:'શાહ પરિવાર', type:1, max:4, open:true, lang:'en',
-           privateVenues:{ home:{ name:'Home', address:'Somnath Tower, Zanzarda Road, Junagadh', map:'https://maps.app.goo.gl/wv6wtmXpkpEHqoU68' } } },
+           privateVenues:{ home:{ name:'Home', address:'1003, Somnath Tower, Zanzarda Road, Junagadh', map:'https://maps.app.goo.gl/wv6wtmXpkpEHqoU68' } } },
   DEMO2: { ok:true, id:'DEMO2', name:'Mehta Family', nameGu:'મહેતા પરિવાર', type:2, max:3, open:true, lang:'en' }
 };

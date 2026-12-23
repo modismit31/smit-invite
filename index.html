@@ -6,12 +6,12 @@
 <title>Smit & Amrita · Wedding Invitation</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#160409">
-<meta name="description" content="Jai Jinendra · You and your family are warmly invited · January 2027">
+<meta name="description" content="Jai Jinendra · You are warmly invited · January 2027">
 <!-- WhatsApp / social link preview -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smit & Amrita">
 <meta property="og:title" content="Smit & Amrita · Wedding Invitation">
-<meta property="og:description" content="Jai Jinendra · You and your family are warmly invited · January 2027">
+<meta property="og:description" content="Jai Jinendra · You are warmly invited · January 2027">
 <meta property="og:url" content="https://modismit31.github.io/smit-invite/">
 <meta property="og:image" content="https://modismit31.github.io/smit-invite/img/haveli-couple.jpg">
 <meta property="og:image:secure_url" content="https://modismit31.github.io/smit-invite/img/haveli-couple.jpg">
@@ -21,14 +21,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Sacramento&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<!-- Version 6.4 (23 Dec 2026): WhatsApp link-preview image is img/haveli-couple.jpg. 6.3: link-preview tags. 6.2: script font Sacramento.
-  Works with app.js v6 and config.js 6.2. Three files work together: index.html (layout and look), config.js (text, settings, image links),
+<!-- Version 6.8 (24 Dec 2026): opened envelope flap now points UP (its back face was mirrored with rotateX; now rotateY).
+  6.7: painted blessing/couple pages: text sits lower, no empty sky gap. 6.6: small text on paintings darker with a soft light halo.
+  Works with app.js v6.2 and config.js 6.7. Three files work together: index.html (layout and look), config.js (text, settings, image links),
   app.js (animations and logic). Painted images: img/haveli-<page>.jpg. Video clips (<look>-<page>.mp4) sit next to this file. -->
 <style>
 :root{
   --c1:#5B1224;--c2:#7A1F36;--c3:#3A0915;--bg:#160409;--acc:#B8913A;--acc-lt:#E2C987;--acc-dk:#85651E;--paper:#FFFAF0;--ivory:#F8F1E3;
   --veil:rgba(255,250,240,.82);--ink:#2B1B17;--muted:#6B5A52;--line:rgba(184,145,58,.45);
   --display:'Cormorant Garamond','Times New Roman',serif;--body:'Jost','Helvetica Neue',Arial,sans-serif;--script:'Sacramento','Cormorant Garamond',cursive;
+  --halo:0 0 2px rgba(255,250,240,.95),0 0 6px rgba(255,250,240,.95),0 0 12px rgba(255,250,240,.8);
   --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23E2C987' stroke-opacity='.15'%3E%3Cpath d='M22 10c4 5 4 9 0 12-4-3-4-7 0-12zM22 34c4-5 4-9 0-12-4 3-4 7 0 12zM10 22c5-4 9-4 12 0-3 4-7 4-12 0zM34 22c-5-4-9-4-12 0 3 4 7 4 12 0z'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='44' cy='0' r='3'/%3E%3Ccircle cx='0' cy='44' r='3'/%3E%3Ccircle cx='44' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme:light;
 }
@@ -53,8 +55,8 @@ button{font:inherit;cursor:pointer}
 .lang button{border:0;background:transparent;padding:7px 14px;min-height:36px;color:var(--c1);font-size:14px;font-weight:500}
 .lang button[aria-pressed="true"]{background:var(--c1);color:var(--acc-lt)}
 .review{position:fixed;top:10px;left:10px;z-index:75;display:flex;flex-direction:column;gap:6px;background:rgba(20,6,10,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 8px;border-radius:12px;color:#F4E8CC;font-size:11px;font-family:'Jost',sans-serif;max-width:calc(100% - 120px)}
-.review[hidden],.review [hidden]{display:none}
 .review .rr{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.review[hidden],.review [hidden]{display:none!important}
 .review .lb{opacity:.75;min-width:34px}
 .review .tb{border:1px solid rgba(226,201,135,.6);background:transparent;color:#F4E8CC;border-radius:999px;padding:2px 9px;font-size:11px;min-height:26px}
 .review .tb[aria-pressed="true"]{background:#E2C987;color:#241016}
@@ -114,13 +116,19 @@ html[lang="gu"] .big-it .em{font-size:1.25em;line-height:1.4}
 .scene.haspic .artbox,.scene.haspic .art,.scene.haspic .decor{display:none}
 .scene.haspic.lt,.scene.haspic .lt{color:var(--c1)}
 .scene.haspic .nm,.scene.haspic .script{color:var(--c1);text-shadow:0 1px 12px rgba(255,255,255,.7)}
-.scene.haspic .fam2,.scene.haspic .mem2{color:var(--muted)}
+.scene.haspic .fam2,.scene.haspic .mem2{color:#46332B;text-shadow:var(--halo);max-width:300px;margin-left:auto;margin-right:auto}
+.scene.haspic .sub,.scene.haspic .shl,.scene.haspic .ev-day,.scene.haspic .ev-gloss,.scene.haspic .ev-venue,.scene.haspic .big-it,.scene.haspic .count-note{text-shadow:var(--halo)}
+.scene.haspic .ev-gloss,.scene.haspic .ev-venue{max-width:300px;opacity:1}
+.scene.haspic .cp-txt{max-width:320px}
 .scene.haspic .btn{color:var(--c1);border-color:var(--acc);background:rgba(255,255,255,.6)}
-.scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}
+/* blessing and couple pages: text sits lower so it meets the painting without an empty strip of sky */
+.scene.haspic[data-k="bless"]{padding-top:max(14vh,90px)}
+.scene.haspic[data-k="names"]{padding-top:max(9.5vh,62px)}
 .scene.haspic[data-k="names"] .mid{font-size:clamp(38px,10.5vw,46px)}
-.scene.haspic[data-k="names"] .fam2{font-size:13.5px;line-height:1.35}
-.scene.haspic[data-k="names"] .mem2{font-size:13.5px;margin-top:3px}
+.scene.haspic[data-k="names"] .fam2{font-size:14px;line-height:1.35;font-weight:500}
+.scene.haspic[data-k="names"] .mem2{font-size:14px;margin-top:3px}
 .scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}
+@media (max-height:700px){.scene.haspic[data-k="bless"]{padding-top:max(11vh,70px)}.scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}}
 
 /* envelope tied with a ribbon bow = the personal invitation */
 .s-env{background:radial-gradient(circle at 50% 42%,var(--c3),var(--bg));padding:0}
@@ -150,7 +158,8 @@ html[lang="gu"] .addr{font-family:'Noto Serif Gujarati',serif;font-size:19px}
 .flap{position:absolute;left:0;right:0;top:0;height:64%;z-index:5;transform-origin:50% 0;transform-style:preserve-3d}
 .flap .f,.flap .b{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px 12px 0 0}
 .flap .f{box-shadow:inset 0 -1px 0 rgba(226,201,135,.4)}
-.flap .b{transform:rotateX(180deg);background:linear-gradient(#D5B37E,#EAD5B0)}
+/* inside of the flap: mirrored side-to-side (rotateY), so when the flap swings open its point faces up */
+.flap .b{transform:rotateY(180deg);background:linear-gradient(#D5B37E,#EAD5B0)}
 .rib{position:absolute;inset:0;z-index:8;pointer-events:none}
 .rb-v,.rb-h{position:absolute;box-shadow:0 1px 6px rgba(0,0,0,.35);transition:transform 1s cubic-bezier(.5,0,.3,1),opacity 1s}
 .rb-v{top:-1%;bottom:-1%;left:50%;width:24px;margin-left:-12px;background:linear-gradient(90deg,var(--acc-dk),var(--acc-lt) 30%,#FFF3D0 50%,var(--acc-lt) 70%,var(--acc-dk))}
