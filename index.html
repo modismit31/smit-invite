@@ -8,15 +8,15 @@
 <meta name="theme-color" content="#160409">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Parisienne&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<!-- Version 6.1 (23 Dec 2026): script font changed from Pinyon Script to Parisienne (clearer capital S). Works with app.js v6 and config.js v6.
-  Three files work together: index.html (layout and look), config.js (text, settings, image links), app.js (animations and logic).
-  Painted images load from Google Drive (links in config.js). Video clips (<look>-<page>.mp4) sit next to this file. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Sacramento&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<!-- Version 6.2 (23 Dec 2026): script font is now Sacramento (clear capital S), sizes raised and strokes slightly thickened to suit it.
+  Works with app.js v6 and config.js v6. Three files work together: index.html (layout and look), config.js (text, settings, image links),
+  app.js (animations and logic). Painted images load from Google Drive (links in config.js). Video clips (<look>-<page>.mp4) sit next to this file. -->
 <style>
 :root{
   --c1:#5B1224;--c2:#7A1F36;--c3:#3A0915;--bg:#160409;--acc:#B8913A;--acc-lt:#E2C987;--acc-dk:#85651E;--paper:#FFFAF0;--ivory:#F8F1E3;
   --veil:rgba(255,250,240,.82);--ink:#2B1B17;--muted:#6B5A52;--line:rgba(184,145,58,.45);
-  --display:'Cormorant Garamond','Times New Roman',serif;--body:'Jost','Helvetica Neue',Arial,sans-serif;--script:'Parisienne','Cormorant Garamond',cursive;
+  --display:'Cormorant Garamond','Times New Roman',serif;--body:'Jost','Helvetica Neue',Arial,sans-serif;--script:'Sacramento','Cormorant Garamond',cursive;
   --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23E2C987' stroke-opacity='.15'%3E%3Cpath d='M22 10c4 5 4 9 0 12-4-3-4-7 0-12zM22 34c4-5 4-9 0-12-4 3-4 7 0 12zM10 22c5-4 9-4 12 0-3 4-7 4-12 0zM34 22c-5-4-9-4-12 0 3 4 7 4 12 0z'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='44' cy='0' r='3'/%3E%3Ccircle cx='0' cy='44' r='3'/%3E%3Ccircle cx='44' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme:light;
 }
@@ -72,9 +72,12 @@ button{font:inherit;cursor:pointer}
 .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .draw{stroke-dasharray:1;stroke-dashoffset:1}
 .pop{transform-box:fill-box;transform-origin:center;opacity:0}
-.script{font-family:var(--script);font-weight:400;line-height:1.2}
-.big{font-size:clamp(42px,12vw,56px)}
-.mid{font-size:clamp(38px,10.5vw,48px)}
+/* Sacramento is a thin script: a light outline in the text colour makes it a little bolder and easier to read */
+.script,.c-name,.c-names,.addr,.closing .sig,.c-tag,.p-tag,.closing .tag{-webkit-text-stroke:.4px currentColor}
+html[lang="gu"] .script,html[lang="gu"] .c-name,html[lang="gu"] .c-names,html[lang="gu"] .addr,html[lang="gu"] .closing .sig{-webkit-text-stroke:0}
+.script{font-family:var(--script);font-weight:400;line-height:1.15}
+.big{font-size:clamp(50px,14vw,66px)}
+.mid{font-size:clamp(46px,13vw,58px)}
 html[lang="gu"] .big{font-size:clamp(30px,8.5vw,42px);line-height:1.4}
 html[lang="gu"] .mid{font-size:clamp(30px,8.5vw,40px);line-height:1.4}
 .sub{font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;margin-top:12px;font-weight:500}
@@ -102,7 +105,7 @@ html[lang="gu"] .big-it .em{font-size:1.25em;line-height:1.4}
 .scene.haspic .fam2,.scene.haspic .mem2{color:var(--muted)}
 .scene.haspic .btn{color:var(--c1);border-color:var(--acc);background:rgba(255,255,255,.6)}
 .scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}
-.scene.haspic[data-k="names"] .mid{font-size:clamp(30px,8.5vw,38px)}
+.scene.haspic[data-k="names"] .mid{font-size:clamp(38px,10.5vw,46px)}
 .scene.haspic[data-k="names"] .fam2{font-size:13.5px;line-height:1.35}
 .scene.haspic[data-k="names"] .mem2{font-size:13.5px;margin-top:3px}
 .scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}
@@ -116,19 +119,19 @@ html[lang="gu"] .big-it .em{font-size:1.25em;line-height:1.4}
 .c-jj{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc-dk)}
 html[lang="gu"] .c-jj{letter-spacing:.05em;font-size:13px}
 .c-dear{font-family:var(--display);font-style:italic;font-size:15px;color:var(--acc-dk);margin-top:8px;min-height:4px}
-.c-name{font-family:var(--script);font-size:30px;line-height:1.2;color:var(--c1)}
+.c-name{font-family:var(--script);font-size:38px;line-height:1.1;color:var(--c1)}
 html[lang="gu"] .c-name{font-family:'Noto Serif Gujarati',serif;font-weight:600;font-size:22px;line-height:1.5}
 .c-inv{font-family:var(--display);font-size:15.5px;line-height:1.4;color:var(--ink);margin-top:6px;max-width:250px}
 html[lang="gu"] .c-inv{font-size:14px;line-height:1.7}
 .c-rule{width:70px;height:1px;background:var(--acc);margin:8px auto 4px}
-.c-names{font-family:var(--script);font-size:28px;line-height:1.2}
+.c-names{font-family:var(--script);font-size:36px;line-height:1.1}
 html[lang="gu"] .c-names{font-size:22px;line-height:1.5}
-.c-names i{font-family:var(--display);font-size:20px;color:var(--acc)}
+.c-names i{font-family:var(--display);font-size:20px;color:var(--acc);-webkit-text-stroke:0}
 .c-date{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-.c-tag{font-family:'Parisienne',cursive;font-size:24px;color:var(--acc-dk);margin-top:6px;line-height:1}
+.c-tag{font-family:'Sacramento',cursive;font-size:30px;color:var(--acc-dk);margin-top:6px;line-height:1}
 /* front of the envelope: side flaps run up to the top corners, so with the top flap closed nothing inside shows */
 .env-front{position:absolute;inset:0;z-index:3;border-radius:12px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9%}
-.addr{font-family:var(--script);font-size:25px;color:var(--acc-lt);text-shadow:0 1px 2px rgba(0,0,0,.4);padding:0 12px;line-height:1.25}
+.addr{font-family:var(--script);font-size:32px;color:var(--acc-lt);text-shadow:0 1px 2px rgba(0,0,0,.4);padding:0 12px;line-height:1.15}
 html[lang="gu"] .addr{font-family:'Noto Serif Gujarati',serif;font-size:19px}
 .vline{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .vline path{fill:none;stroke:rgba(226,201,135,.55);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -197,7 +200,7 @@ html[lang="gu"] .p-top{letter-spacing:.05em;font-size:14px}
 html[lang="gu"] .p-wd{letter-spacing:.02em;font-size:14px}
 .p-orn{color:var(--acc);margin:10px 0 6px}
 .p-pl{font-family:var(--display);font-style:italic;font-size:19px}
-.p-tag{font-family:'Parisienne',cursive;font-size:24px;color:var(--acc-dk);margin-top:6px}
+.p-tag{font-family:'Sacramento',cursive;font-size:30px;color:var(--acc-dk);margin-top:6px}
 .ink{clip-path:inset(0 100% 0 0)}
 .scroll.done .ink{animation:ink 1.6s ease forwards}
 .scroll.done .ink2{animation-delay:.5s}
@@ -316,8 +319,8 @@ input[readonly]{background:#F3EAD3;color:var(--c1);font-family:var(--display);fo
 .done .btn{margin-top:18px}
 .note{text-align:center}.note p{color:var(--muted)}.note .btn{margin-top:16px}
 .closing{text-align:center;padding:70px 0 50px}
-.closing .tag{font-family:'Parisienne',cursive;font-size:46px;color:var(--c1);line-height:1.15}
-.closing .sig{margin-top:6px;font-family:var(--script);font-size:32px;color:var(--acc-dk);line-height:1.4}
+.closing .tag{font-family:'Sacramento',cursive;font-size:56px;color:var(--c1);line-height:1.1}
+.closing .sig{margin-top:6px;font-family:var(--script);font-size:40px;color:var(--acc-dk);line-height:1.3}
 html[lang="gu"] .closing .sig{font-size:26px}
 .closing .jj{margin-top:6px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
 .closing .btn{margin-top:20px}
@@ -330,7 +333,7 @@ footer{padding:22px 0 40px;text-align:center;font-size:13px;color:var(--muted);b
 @media (max-height:700px){
   .artbox{width:min(54%,200px)}.art{width:min(34%,130px)}.ev-name{font-size:clamp(34px,10vw,44px)}
   .scene{padding-top:52px;padding-bottom:60px}.env{margin-top:13vh;width:min(76%,320px)}.pin{height:260px}
-  .mid{font-size:clamp(32px,9vw,42px)}
+  .mid{font-size:clamp(40px,11.5vw,50px)}
 }
 @media (prefers-reduced-motion:reduce){.sway,.bob,.clapL,.clapR,.reachL,.reachR,.pace,.flk,.notes i,.steam,.tl-r{animation:none!important}}
 </style>
