@@ -1,9 +1,9 @@
-/* Smit & Amrita invitation, config version 6.2 (23 Dec 2026)
+/* Smit & Amrita invitation, config version 6.3 (23 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
-   Works with index.html v6.2 and app.js v6.
-   6.2: Haveli images now load from the repo's img folder (img/haveli-<page>.jpg) instead of Google Drive. */
+   Works with index.html v6.4 and app.js v6.
+   6.3: RSVP connected to the Google Sheet (scriptUrl). 6.2: Haveli images load from img/haveli-<page>.jpg. */
 const CONFIG = {
-  scriptUrl: '',        // Google Apps Script web app URL (ends with /exec). Empty = preview mode with sample guests.
+  scriptUrl: 'https://script.google.com/macros/s/AKfycbw6jtLXS66PNCwU4YxvjGlsDrXAtpcKsNoKVmiHim45Y6NZTIIERjef6OX72fexFZ_9Ow/exec', // RSVP web app (Google Apps Script)
   whatsapp: '',         // WhatsApp number with country code, digits only
   music: 'music.mp3',   // song file uploaded next to index.html. '' = no music
   review: true,         // true = show the look switcher and image/clip counter. Set false before sending invites.
