@@ -1,42 +1,31 @@
-/* Smit & Amrita invitation, version 6 (22 Dec 2026)
+/* Smit & Amrita invitation, config version 6.2 (23 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
-   Upload together with index.html v6 and app.js v6 (this file no longer contains any code). */
+   Works with index.html v6.2 and app.js v6.
+   6.2: Haveli images now load from the repo's img folder (img/haveli-<page>.jpg) instead of Google Drive. */
 const CONFIG = {
   scriptUrl: '',        // Google Apps Script web app URL (ends with /exec). Empty = preview mode with sample guests.
   whatsapp: '',         // WhatsApp number with country code, digits only
   music: 'music.mp3',   // song file uploaded next to index.html. '' = no music
-  review: true,         // true = show the look switcher (1/2/3). Set false when final.
-  option: 1,            // 1 animated line art | 2 Gujarati Haveli (painted) | 3 Pastel Floral (painted)
-  imgFolder: 'img',     // fallback location for images not listed in PIC_IDS below
+  review: true,         // true = show the look switcher and image/clip counter. Set false before sending invites.
+  option: 2,            // final look: 2 Gujarati Haveli (1 animated line art | 3 Pastel Floral are kept only for reference)
+  imgFolder: 'img',     // folder in the repo holding the painted images, named <look>-<page>.jpg (e.g. img/haveli-cover.jpg)
   videos: true,         // true = play <look>-<page>.mp4 clips found next to index.html (looks 2 and 3 only)
-  swipeGap: 1000,       // milliseconds after a new page appears before the next swipe works (was about 3900). 800 to 1500 is sensible
-  petalAlpha: 0.22,     // how visible the falling flowers are: 0 = invisible, 1 = solid (was 0.5)
+  swipeGap: 1000,       // milliseconds after a new page appears before the next swipe works. 800 to 1500 is sensible
+  petalAlpha: 0.22,     // how visible the falling flowers are: 0 = invisible, 1 = solid
   flowers: 'mix',       // rose | marigold | mix
   rsvpOpen: true,
   firstEvent: { 1: '2027-01-27T16:00:00+05:30', 2: '2027-01-28T08:00:00+05:30' }
 };
 
-/* Painted images for looks 2 and 3, loaded straight from Google Drive (the folder must be shared "Anyone with the link").
+/* Painted images. Any page NOT listed in PIC_IDS loads from the img folder above (img/haveli-<page>.jpg).
+   A page listed here loads from Google Drive instead.
    Page names: cover bless couple date sanji mandap mameru pithi bhojan raas jaan hastmelap final */
 const PIC_PREFIX = { 2: 'haveli', 3: 'pastel' };
 const PIC_PAGES = ['cover','bless','couple','date','sanji','mandap','mameru','pithi','bhojan','raas','jaan','hastmelap','final'];
 const PIC_IDS = {
-  2: { // Gujarati Haveli: all 13
-    cover:     '1Vh10bLyhzo4RR-FdwdPP5-x2zr2RljqL',
-    bless:     '1G5bAY4GCcTLyAHLPpWZ09kFKMfRx0hPZ',
-    couple:    '1YM7jcQKSzJZw6TJBPQ8fha_xsldjVfRY',
-    date:      '1K2XyaoMrzBHmOfaJRFNMgyx2xxISkAm3',
-    sanji:     '1H1FKOdu4X8QibrlUMSQ0cknZDo0a7EF9',
-    mandap:    '1kirDt5ElAHFMNgl7nCu4pgHiL5k4JDAx',
-    mameru:    '1SNHuJfb8LQ9WpAngZ-8bjKi4C1UdGpAD',
-    pithi:     '1nKVJs8_txgiN_hh6uH_fhN5SKJQbiJmC',
-    bhojan:    '1Ht_qYAX4quCbE_ZaaWsBVny_z6TtxwCJ',
-    raas:      '1Qkf4GNjoK8uaAMGjPQ_zpY3PqbKa2d9r',
-    jaan:      '1u4-V6iIEQI_bl3-zKlFvMEW0GNJK1ana',
-    hastmelap: '1seEf6Y4sH5RIkmO8kRf_ANG4YT4pfkEb',
-    final:     '1FXQ3n3vjak_tETtm6Yh_e8bvjbA7Tuim'
+  2: { // Gujarati Haveli: empty on purpose, so all 13 load from img/haveli-<page>.jpg in the repo
   },
-  3: { // Pastel Floral: 11 of 13
+  3: { // Pastel Floral (not used: Haveli is final)
     cover:     '14ypM1k0OPiJfzM_BftWyCp3G2OGk65jk',
     bless:     '163O5kdlWwgf6ZV7Oqg-TlUb1JkBL95n0',
     couple:    '1h-wvqBKDA-STHE10-K5ncSUePR0nqbf3',
@@ -48,9 +37,14 @@ const PIC_IDS = {
     bhojan:    '1xsWaDIKVucoCWpr3jaj-p9t4vAAtMOHc',
     raas:      '1G5sZyUs5JFikd4HrycWwCv36bPXsysLH',
     jaan:      '1BazPys1-N4J6qem1tebKUfRPbux8lMro'
-    // hastmelap, final: not yet made
   }
 };
+/* Backup: the Haveli images' Google Drive IDs. To go back to Drive for a page, copy its line into PIC_IDS[2] above.
+    cover:'1Vh10bLyhzo4RR-FdwdPP5-x2zr2RljqL'  bless:'1G5bAY4GCcTLyAHLPpWZ09kFKMfRx0hPZ'  couple:'1YM7jcQKSzJZw6TJBPQ8fha_xsldjVfRY'
+    date:'1K2XyaoMrzBHmOfaJRFNMgyx2xxISkAm3'  sanji:'1H1FKOdu4X8QibrlUMSQ0cknZDo0a7EF9'  mandap:'1kirDt5ElAHFMNgl7nCu4pgHiL5k4JDAx'
+    mameru:'1SNHuJfb8LQ9WpAngZ-8bjKi4C1UdGpAD'  pithi:'1nKVJs8_txgiN_hh6uH_fhN5SKJQbiJmC'  bhojan:'1Ht_qYAX4quCbE_ZaaWsBVny_z6TtxwCJ'
+    raas:'1Qkf4GNjoK8uaAMGjPQ_zpY3PqbKa2d9r'  jaan:'1u4-V6iIEQI_bl3-zKlFvMEW0GNJK1ana'  hastmelap:'1seEf6Y4sH5RIkmO8kRf_ANG4YT4pfkEb'
+    final:'1FXQ3n3vjak_tETtm6Yh_e8bvjbA7Tuim' */
 
 const COUPLE = {
   first: { en: ['Smit', 'Amrita'], gu: ['સ્મિત', 'અમ્રિતા'] },
@@ -94,11 +88,11 @@ const EVENTS = [
   { key:'mameru', day:28, time:'10:00', dur:90, venue:'shreeji', types:[1,2], t:{en:'10:00 AM', gu:'સવારે 10:00'},
     en:{name:'Mameru', gloss:'Gifts and blessings from the maternal family'}, gu:{name:'મામેરું', gloss:'મોસાળ પક્ષ તરફથી ભેટ અને આશીર્વાદ'} },
   { key:'pithi', day:28, time:'14:00', dur:120, venue:'shreeji', types:[1,2], t:{en:'2:00 PM', gu:'બપોરે 2:00'},
-    en:{name:'Haldi', gloss:'The turmeric ceremony, with songs and laughter'}, gu:{name:'પીઠી', gloss:'ગીતો અને આનંદ સાથે પીઠીની વિધિ'} },
+    en:{name:'Pithi & Petals', gloss:'The turmeric ceremony, with songs and laughter'}, gu:{name:'પીઠી', gloss:'ગીતો અને આનંદ સાથે પીઠીની વિધિ'} },
   { key:'bhojan', day:28, time:'19:00', dur:90, venue:'shreeji', types:[1,2], t:{en:'7:00 PM', gu:'સાંજે 7:00'},
     en:{name:'Bhojan Samarambh', gloss:'The wedding dinner'}, gu:{name:'ભોજન સમારંભ', gloss:'લગ્ન ભોજન'} },
   { key:'raas', day:28, time:'20:30', dur:180, venue:'shreeji', types:[1,2], t:{en:'8:30 PM', gu:'રાત્રે 8:30'},
-    en:{name:'Garba', gloss:'A night of garba, danced to joyful claps'}, gu:{name:'ગરબા', gloss:'તાળીઓના તાલે ગરબાની રાત'} },
+    en:{name:'Sangeet', gloss:'A night of music and garba, danced to joyful claps'}, gu:{name:'ગરબા', gloss:'તાળીઓના તાલે ગરબાની રાત'} },
   { key:'jaan', day:29, time:'04:30', dur:60, venue:'shreeji', types:[1], t:{en:'4:30 AM', gu:'વહેલી સવારે 4:30'},
     en:{name:'Jaan Prasthan', gloss:'The wedding party leaves for Rajkot'}, gu:{name:'જાન પ્રસ્થાન', gloss:'જાન રાજકોટ જવા રવાના'} },
   { key:'hastmelap', day:29, time:'10:30', dur:120, venue:'hall', types:[1], t:{en:'10:30 AM', gu:'સવારે 10:30'},
