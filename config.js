@@ -1,12 +1,12 @@
-/* Smit & Amrita invitation, config version 6.4 (23 Dec 2026)
+/* Smit & Amrita invitation, config version 6.5 (23 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
    Works with index.html v6.4 and app.js v6.1.
-   6.4: WhatsApp number added. 6.3: RSVP connected to the Google Sheet (scriptUrl). 6.2: Haveli images load from img/haveli-<page>.jpg. */
+   6.5: review panel switched off (final). 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
 const CONFIG = {
   scriptUrl: 'https://script.google.com/macros/s/AKfycbw6jtLXS66PNCwU4YxvjGlsDrXAtpcKsNoKVmiHim45Y6NZTIIERjef6OX72fexFZ_9Ow/exec', // RSVP web app (Google Apps Script)
   whatsapp: '918460014695', // WhatsApp number with country code, digits only (+91 84600 14695)
   music: 'music.mp3',   // song file uploaded next to index.html. '' = no music
-  review: true,         // true = show the look switcher and image/clip counter. Set false before sending invites.
+  review: false,        // false = final: no look switcher / counter panel. true = show it again for testing.
   option: 2,            // final look: 2 Gujarati Haveli (1 animated line art | 3 Pastel Floral are kept only for reference)
   imgFolder: 'img',     // folder in the repo holding the painted images, named <look>-<page>.jpg (e.g. img/haveli-cover.jpg)
   videos: true,         // true = play <look>-<page>.mp4 clips found next to index.html (looks 2 and 3 only)
