@@ -1,4 +1,5 @@
-/* Smit & Amrita invitation, version 6 (22 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+/* Smit & Amrita invitation, version 6.1 (23 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+   6.1: envelope address reads "For <name>" (no "the"), e.g. "For Bhavin & Family", "For Smit Modi".
    6: ribbon opens by tap, pull in any direction, swipe up or the "Tap to open" button; shorter wait between swipes (CONFIG.swipeGap);
       fainter flowers (CONFIG.petalAlpha); Drive images and video clips built in (were add-ons in config.js 5.2/5.3). */
 const $ = (s, r=document) => r.querySelector(s);
@@ -255,7 +256,7 @@ const BOW = `<svg class="bow" viewBox="0 0 150 108" aria-hidden="true"><defs><li
 const SCN = {
   env(){
     const f = COUPLE.first[lang], ty = myType(), nm = gName();
-    const addr = nm ? (lang === 'gu' ? nm + ' માટે' : 'For the ' + nm) : t('forYou');
+    const addr = nm ? (lang === 'gu' ? nm + ' માટે' : 'For ' + nm) : t('forYou');
     return `<section class="scene s-env" data-k="env" data-pic="cover">
       <div class="env">
         <div class="env-back"></div>
