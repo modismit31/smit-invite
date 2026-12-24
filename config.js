@@ -1,7 +1,8 @@
-/* Smit & Amrita invitation, config version 6.10 (24 Dec 2026)
+/* Smit & Amrita invitation, config version 6.11 (24 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
-   Works with index.html v6.10 and app.js v6.3.
-   6.10: Amrita's family line split so "Shaileshbhai Kothari" starts a new line (keeps it off the painted building).
+   Works with index.html v6.10 and app.js v6.4.
+   6.11: sister's line on the last story page (UI.sisLine + UI.sisSig). Leave sisLine '' to hide it.
+   6.10: Amrita's family line split so "Shaileshbhai Kothari" starts a new line.
    6.9: fourth invocation line 'Shree Mulji Daday Namah'; grandparents named in the blessing line (no separate memory line).
    6.7: lockMsg for the closed cover page. 6.6: envelope card line without "and your family"; Mandap Ropan line mentions the manek stambh.
    6.5: review panel off. 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
@@ -107,6 +108,7 @@ const UI = {
     blessLine:'With the blessings of God, our elders, Late Shashikantbhai & Late Pushpaben Modi', weddingOf:'The wedding of', saveDate:'Save the date', month:'January 2027',
     wd1:'Wednesday · Thursday · Friday', swipe:'Swipe up', skip:'Skip ↓',
     closeEm:'Your presence', closeRest:'is what will make our celebration complete.', replyBelow:'Reply to the invitation',
+    sisLine:'"From tying his rakhi to tying his safa, come share my brother\'s big day."', sisSig:'Janvi',
     lockMsg:'Please open the personal invitation link sent to you.',
     glance:'At a glance', cdD:'Days', cdH:'Hours', cdM:'Min', cdS:'Sec', cdNote:'until the celebrations begin', cdOn:'The celebrations have begun',
     directions:'Directions', cal:'Add to calendar', privVenue:'Venue details are shared privately',
@@ -124,6 +126,7 @@ const UI = {
     blessLine:'ઈશ્વર, વડીલો તથા સ્વ. શશિકાંતભાઈ અને સ્વ. પુષ્પાબેન મોદીના આશીર્વાદ સાથે', weddingOf:'શુભ લગ્નોત્સવ', saveDate:'શુભ અવસરની તારીખ', month:'જાન્યુઆરી 2027',
     wd1:'બુધવાર · ગુરુવાર · શુક્રવાર', swipe:'ઉપર સ્વાઇપ કરો', skip:'વિગતો ↓',
     closeEm:'આપની ઉપસ્થિતિથી જ', closeRest:'અમારો પ્રસંગ સંપૂર્ણ થશે.', replyBelow:'આમંત્રણનો જવાબ આપશો',
+    sisLine:'"રાખડી બાંધવાથી સાફો બાંધવા સુધી… ભાઈના આ ખાસ દિવસે આપ જરૂર પધારજો."', sisSig:'જાનવી',
     lockMsg:'કૃપા કરીને આપને મોકલેલી અંગત આમંત્રણ લિંક ખોલશો.',
     glance:'એક નજરે', cdD:'દિવસ', cdH:'કલાક', cdM:'મિનિટ', cdS:'સેકન્ડ', cdNote:'ઉત્સવ શરૂ થવામાં', cdOn:'ઉત્સવ શરૂ થઈ ગયો છે',
     directions:'રસ્તો જુઓ', cal:'કેલેન્ડરમાં ઉમેરો', privVenue:'સ્થળની વિગતો ખાનગીમાં જણાવવામાં આવશે',

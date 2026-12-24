@@ -1,4 +1,5 @@
-/* Smit & Amrita invitation, version 6.3 (24 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+/* Smit & Amrita invitation, version 6.4 (24 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+   6.4: last story page shows the sister's line (UI.sisLine) signed with her name (UI.sisSig) under the closing line; hidden if empty.
    6.3: every letter now finishes appearing (the last letters on a page, e.g. "ri" of Kothari, stayed faded); RSVP form no longer shows
         the "Up to N including you" line.
    6.2: when RSVP is connected (CONFIG.scriptUrl), the plain site address or an unrecognised link shows only a closed cover page
@@ -322,8 +323,12 @@ const SCN = {
       <p class="scr-hint">${esc(t('pullScroll'))}</p><button class="link tapfb" type="button" id="scrollTap">${esc(t('tapOpen'))}</button></section>`;
   },
   final(){
-    return `<section class="scene s-paper" data-k="final" data-pic="final" data-r=".08,.45"><svg class="art sm" viewBox="0 0 24 24" aria-hidden="true"><path${D(.02,.3)} d="M12 20c-3-2-6-5-6-9 3 0 5 1 6 3 1-2 3-3 6-3 0 4-3 7-6 9z"/><path${D(.1,.35)} d="M12 14c-1-3 0-6 0-9 1 3 1 6 0 9z"/></svg>
+    /* sister's line (UI.sisLine) signed with her name (UI.sisSig); nothing is shown if sisLine is empty */
+    const sis = t('sisLine') ? `<p class="ev-gloss" style="margin-top:16px;font-style:italic" data-t="${esc(t('sisLine'))}"></p>`
+      + `<p class="script" style="font-size:34px;color:var(--acc-dk);margin-top:2px;line-height:1.1" data-t="${esc(t('sisSig') || '')}"></p>` : '';
+    return `<section class="scene s-paper" data-k="final" data-pic="final" data-r=".08,.5"><svg class="art sm" viewBox="0 0 24 24" aria-hidden="true"><path${D(.02,.3)} d="M12 20c-3-2-6-5-6-9 3 0 5 1 6 3 1-2 3-3 6-3 0 4-3 7-6 9z"/><path${D(.1,.35)} d="M12 14c-1-3 0-6 0-9 1 3 1 6 0 9z"/></svg>
       <p class="big-it"><span class="em" data-t="${esc(t('closeEm'))}"></span> <span data-t="${esc(t('closeRest'))}"></span></p>
+      ${sis}
       <div class="count fx" id="count"></div><p class="count-note fx" id="countNote"></p>
       <button class="btn solid fx" type="button" data-go="after">${esc(t('replyBelow'))}</button></section>`;
   }
