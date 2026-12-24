@@ -1,4 +1,6 @@
-/* Smit & Amrita invitation, version 6.2 (23 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+/* Smit & Amrita invitation, version 6.3 (24 Dec 2026). app.js = animations and logic. No editing needed; text and settings live in config.js.
+   6.3: every letter now finishes appearing (the last letters on a page, e.g. "ri" of Kothari, stayed faded); RSVP form no longer shows
+        the "Up to N including you" line.
    6.2: when RSVP is connected (CONFIG.scriptUrl), the plain site address or an unrecognised link shows only a closed cover page
         (no programme, venues or reply form) asking the guest to open their personal link, with the WhatsApp button.
    6.1: envelope address reads "For <name>" (no "the"), e.g. "For Bhavin & Family", "For Smit Modi".
@@ -295,7 +297,7 @@ const SCN = {
     const beads = n => Array.from({length:n}, (_, i) => `<span class="${i%3 === 2 ? 'lf' : i%3 === 1 ? 'mo' : 'mg'}"></span>`).join('');
     const mem = c.memory && c.memory[lang] ? `<p class="mem2" data-t="${esc(c.memory[lang])}"></p>` : '';
     const at = (c.memoryAt && c.memoryAt[lang]) || 'end';
-    return `<section class="scene s-dusk lt" data-k="names" data-pic="couple" data-r=".18,.74">
+    return `<section class="scene s-dusk lt" data-k="names" data-pic="couple" data-r=".18,.7">
       <div class="sky decor">${starsHTML(30, 50)}</div>
       <svg class="haveli decor" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${HAVELI}" fill="currentColor"/><path d="M40 130v-12a6 6 0 0 1 12 0v12zM140 120v-16a10 10 0 0 1 20 0v16zM248 130v-12a6 6 0 0 1 12 0v12z" fill="#F2B45A" opacity=".7"/></svg>
       <div class="mandap decor"><svg viewBox="0 0 300 360" aria-hidden="true">${MANDAP}</svg></div>
@@ -347,11 +349,13 @@ function splitInto(el, text){
   });
   return out;
 }
+/* each letter/element starts at _s and takes .13 to appear; pages stop at HOLD, so no start may be later than HOLD - .15 */
+const LAST_START = HOLD - .15;
 function prep(sc){
   const el = sc.el, list = [];
   $$('[data-t], .fx', el).forEach(x => { if (x.hasAttribute('data-t')) splitInto(x, x.dataset.t).forEach(c => { c._ch = 1; list.push(c); }); else list.push(x); });
   const r = (el.dataset.r || '.12,.5').split(',').map(Number), n = list.length;
-  list.forEach((c,i) => { c._s = r[0] + (r[1]-r[0])*(n > 1 ? i/(n-1) : 0) + (Math.random()-.5)*.02; c._v = -1; });
+  list.forEach((c,i) => { c._s = Math.min(LAST_START, r[0] + (r[1]-r[0])*(n > 1 ? i/(n-1) : 0) + (Math.random()-.5)*.02); c._v = -1; });
   sc.fx = list;
   sc.dr = $$('.draw', el).map(p => { const [a,b] = p.dataset.d.split(',').map(Number); return { p, a, b, v:-1 }; });
   sc.pop = $$('[data-pop]', el).map(x => ({ x, t:+x.dataset.pop, v:-1 }));
@@ -719,7 +723,7 @@ function renderRsvp(){
     <div id="yesPart"${att === 'no' ? ' hidden' : ''}>
       <fieldset><legend>${esc(t('which'))}</legend>${days.map(d => `<p class="dayl">${esc(DAYS[d][lang])}</p>` + evs.filter(e => e.day === d).map(e =>
         `<label class="opt"><input type="checkbox" name="ev" value="${e.key}"${chosen.includes(e.key) ? ' checked' : ''}><span>${esc(e[lang].name)}<small>${esc(e.t[lang])}</small></span></label>`).join('')).join('')}</fieldset>
-      <div class="field"><label for="fGuests">${esc(t('many'))}</label><select id="fGuests">${opts}</select><p class="hint">${esc(t('upTo').replace('{n}', maxN))}</p></div>
+      <div class="field"><label for="fGuests">${esc(t('many'))}</label><select id="fGuests">${opts}</select></div>
     </div>
     <div class="field"><label for="fPhone">${esc(t('phone'))}</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(prev && prev.phone || '')}"></div>
     <div class="field"><label for="fMsg">${esc(t('msg'))}</label><textarea id="fMsg" maxlength="300">${esc(prev && prev.message || '')}</textarea></div>

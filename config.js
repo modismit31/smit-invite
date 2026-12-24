@@ -1,10 +1,9 @@
-/* Smit & Amrita invitation, config version 6.9 (24 Dec 2026)
+/* Smit & Amrita invitation, config version 6.10 (24 Dec 2026)
    config.js = all text, settings and painted-image links. Edit here; app.js does not need editing.
-   Works with index.html v6.8 and app.js v6.2.
-   6.9: fourth invocation line 'Shree Mulji Daday Namah'; grandparents now named in the blessing line on the blessing page
-        (no separate memory line on the couple page).
-   6.8: Gujarati grandparents line (now merged into blessLine). 6.7: lockMsg for the closed cover page.
-   6.6: envelope card line without "and your family"; Mandap Ropan line mentions the manek stambh.
+   Works with index.html v6.10 and app.js v6.3.
+   6.10: Amrita's family line split so "Shaileshbhai Kothari" starts a new line (keeps it off the painted building).
+   6.9: fourth invocation line 'Shree Mulji Daday Namah'; grandparents named in the blessing line (no separate memory line).
+   6.7: lockMsg for the closed cover page. 6.6: envelope card line without "and your family"; Mandap Ropan line mentions the manek stambh.
    6.5: review panel off. 6.4: WhatsApp number. 6.3: RSVP connected (scriptUrl). 6.2: images from img/haveli-<page>.jpg. */
 const CONFIG = {
   scriptUrl: 'https://script.google.com/macros/s/AKfycbw6jtLXS66PNCwU4YxvjGlsDrXAtpcKsNoKVmiHim45Y6NZTIIERjef6OX72fexFZ_9Ow/exec', // RSVP web app (Google Apps Script)
@@ -55,11 +54,11 @@ const COUPLE = {
   dates: { 1: { en: '27 · 28 · 29 January 2027', gu: '27 · 28 · 29 જાન્યુઆરી 2027' },
            2: { en: 'Thursday, 28 January 2027', gu: 'ગુરુવાર, 28 જાન્યુઆરી 2027' } },
   places:{ 1: { en: 'Junagadh · Rajkot', gu: 'જૂનાગઢ · રાજકોટ' }, 2: { en: 'Junagadh', gu: 'જૂનાગઢ' } },
-  /* Family lines. "pre" is shown above the name, "post" below it. */
+  /* Family lines. "pre" is shown above the name, "post" below it. Each item in the list is its own line. */
   smit:  { en: { pre: [], post: ['Son of Ritaben & Kalpeshbhai Modi'] },
            gu: { pre: ['રીટાબેન તથા કલ્પેશભાઈ મોદીના સુપુત્ર'], post: [] } },
-  amrita:{ en: { pre: [], post: ['Daughter of Bhartiben & Shaileshbhai Kothari'] },
-           gu: { pre: ['ભારતીબેન તથા શૈલેષભાઈ કોઠારીની સુપુત્રી'], post: [] } },
+  amrita:{ en: { pre: [], post: ['Daughter of Bhartiben &', 'Shaileshbhai Kothari'] },
+           gu: { pre: ['ભારતીબેન તથા', 'શૈલેષભાઈ કોઠારીની સુપુત્રી'], post: [] } },
   /* Grandparents are now named in the blessing line (UI.blessLine). Leave these empty to show no extra line on the couple page. */
   memory:{ en: '', gu: '' },
   memoryAt: { en: 'smitPost', gu: 'smitPre' }

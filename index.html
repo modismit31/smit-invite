@@ -21,9 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Sacramento&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<!-- Version 6.8 (24 Dec 2026): opened envelope flap now points UP (its back face was mirrored with rotateX; now rotateY).
-  6.7: painted blessing/couple pages: text sits lower, no empty sky gap. 6.6: small text on paintings darker with a soft light halo.
-  Works with app.js v6.2 and config.js 6.7. Three files work together: index.html (layout and look), config.js (text, settings, image links),
+<!-- Version 6.10 (24 Dec 2026): blessing page text is more compact (4 invocation lines + Jai Jinendra + a 2-line blessing line in normal case)
+  so it all stays in the sky above the painting. 6.8: opened flap points up. 6.7: no sky gap on painted blessing/couple pages.
+  Works with app.js v6.3 and config.js 6.9. Three files work together: index.html (layout and look), config.js (text, settings, image links),
   app.js (animations and logic). Painted images: img/haveli-<page>.jpg. Video clips (<look>-<page>.mp4) sit next to this file. -->
 <style>
 :root{
@@ -121,14 +121,21 @@ html[lang="gu"] .big-it .em{font-size:1.25em;line-height:1.4}
 .scene.haspic .ev-gloss,.scene.haspic .ev-venue{max-width:300px;opacity:1}
 .scene.haspic .cp-txt{max-width:320px}
 .scene.haspic .btn{color:var(--c1);border-color:var(--acc);background:rgba(255,255,255,.6)}
-/* blessing and couple pages: text sits lower so it meets the painting without an empty strip of sky */
-.scene.haspic[data-k="bless"]{padding-top:max(14vh,90px)}
+/* blessing page: 4 invocation lines + Jai Jinendra + blessing line, compact so it all stays in the sky */
+.scene[data-k="bless"] .shls{margin:0 0 2px}
+.scene[data-k="bless"] .shl{font-size:14.5px;line-height:1.55}
+.scene[data-k="bless"] .big{font-size:clamp(44px,12.5vw,56px)}
+html[lang="gu"] .scene[data-k="bless"] .big{font-size:clamp(28px,8vw,38px)}
+.scene[data-k="bless"] .sub{text-transform:none;letter-spacing:.03em;font-size:14px;line-height:1.45;max-width:310px;margin-top:6px}
+html[lang="gu"] .scene[data-k="bless"] .sub{font-size:14.5px;letter-spacing:0;line-height:1.55}
+.scene.haspic[data-k="bless"]{padding-top:max(11vh,72px)}
+/* couple page: text sits lower so it meets the painting without an empty strip of sky */
 .scene.haspic[data-k="names"]{padding-top:max(9.5vh,62px)}
 .scene.haspic[data-k="names"] .mid{font-size:clamp(38px,10.5vw,46px)}
 .scene.haspic[data-k="names"] .fam2{font-size:14px;line-height:1.35;font-weight:500}
 .scene.haspic[data-k="names"] .mem2{font-size:14px;margin-top:3px}
 .scene.haspic[data-k="names"] .amp{font-size:24px;margin:2px 0}
-@media (max-height:700px){.scene.haspic[data-k="bless"]{padding-top:max(11vh,70px)}.scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}}
+@media (max-height:700px){.scene.haspic[data-k="bless"]{padding-top:max(7vh,46px)}.scene.haspic[data-k="names"]{padding-top:max(6vh,44px)}.scene[data-k="bless"] .shl{font-size:13.5px;line-height:1.45}}
 
 /* envelope tied with a ribbon bow = the personal invitation */
 .s-env{background:radial-gradient(circle at 50% 42%,var(--c3),var(--bg));padding:0}
